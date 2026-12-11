@@ -1,3 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Whats Your SERP! — Country &amp; City Google SERP Checker</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap');
+
+body {
+  margin: 0;
+  background: #F4F6FA;
+  min-height: 100vh;
+}
+
+.gserp-tool {
+  --gserp-accent: var(--accent-color, #2A5CB8);
+  --gserp-accent-2: var(--accent-color-2, #14396F);
+  --gserp-gold: #C89A46;
+  --gserp-bg: var(--surface-color, #FCFBF8);
+  --gserp-border: var(--border-color, #E3E7F0);
+  --gserp-text: var(--text-primary, #14172B);
+  --gserp-text-sec: var(--text-secondary, #5B6178);
+  --gserp-text-muted: var(--text-muted, #8C93A6);
+  --gserp-radius: 18px;
+  display: flex;
+  justify-content: center;
+  font-family: 'Inter', system-ui, sans-serif;
+  color: var(--gserp-text);
+  padding: 24px 12px;
+}
+
+.gserp-tool .sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+}
+
+.gserp-card {
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+  background: var(--gserp-bg);
+  border: 1px solid var(--gserp-border);
+  border-radius: var(--gserp-radius);
+  padding: 26px 24px 20px;
+  box-shadow: 0 1px 2px rgba(20, 23, 43, 0.05), 0 14px 32px rgba(20, 23, 43, 0.08);
+  position: relative;
+}
+
+.gserp-header {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 22px;
+}
+
+.gserp-icon-wrap {
+  position: relative;
+  flex-shrink: 0;
+  width: 46px;
+  height: 46px;
+}
+
+.gserp-icon-wrap::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+  border: 1.5px dashed var(--gserp-gold);
+  opacity: 0.85;
+}
+
+.gserp-icon {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgba(20, 23, 43, 0.08) inset;
+  transform-origin: 50% 50%;
+}
+
+@keyframes gserp-stamp {
+  0%   { transform: scale(1) rotate(0deg); }
+  30%  { transform: scale(0.86) rotate(-6deg); }
+  55%  { transform: scale(1.08) rotate(3deg); }
+  75%  { transform: scale(0.97) rotate(-1deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+
+.gserp-icon-wrap.gserp-stamp-pulse .gserp-icon {
+  animation: gserp-stamp 0.5s cubic-bezier(.36,.07,.19,.97);
+}
+
+.gserp-title {
+  font-family: 'Space Grotesk', 'Inter', sans-serif;
+  font-size: 16.5px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+
+.gserp-subtitle {
+  font-size: 12.5px;
+  color: var(--gserp-text-sec);
+  margin-top: 3px;
+  line-height: 1.4;
+}
+
+.gserp-field {
+  margin-bottom: 14px;
+}
+
+.gserp-field label {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--gserp-text-sec);
+  margin-bottom: 6px;
+}
+
+.gserp-label-opt {
+  font-weight: 400;
+  color: var(--gserp-text-muted);
+}
+
+.gserp-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.gserp-input-icon {
+  position: absolute;
+  left: 12px;
+  font-size: 15px;
+  color: var(--gserp-text-muted);
+  pointer-events: none;
+}
+
+.gserp-input-wrap input {
+  width: 100%;
+  height: 42px;
+  padding: 0 14px 0 36px;
+  border: 1px solid var(--gserp-border);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--gserp-text);
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  box-sizing: border-box;
+}
+
+.gserp-input-wrap input.gserp-input-has-clear {
+  padding-right: 34px;
+}
+
+.gserp-clear-btn {
+  position: absolute;
+  right: 8px;
+  width: 24px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--gserp-text-muted);
+  cursor: pointer;
+  padding: 0;
+  font-size: 14px;
+}
+
+.gserp-clear-btn:hover {
+  background: rgba(20, 23, 43, 0.06);
+  color: var(--gserp-text);
+}
+
+.gserp-clear-btn[hidden] {
+  display: none;
+}
+
+.gserp-field-hint {
+  margin: 5px 0 0;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--gserp-text-muted);
+}
+
+.gserp-input-wrap input::placeholder {
+  color: var(--gserp-text-muted);
+}
+
+.gserp-input-wrap input:focus {
+  border-color: var(--gserp-accent);
+  box-shadow: 0 0 0 3px rgba(42, 92, 184, 0.16);
+}
+
+.gserp-input-wrap input.gserp-shake {
+  animation: gserp-shake 0.32s ease;
+  border-color: #e5484d;
+}
+
+@keyframes gserp-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
+}
+
+/* Custom country select */
+.gserp-select-wrap {
+  position: relative;
+}
+
+.gserp-select-trigger {
+  width: 100%;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 34px 0 10px;
+  border: 1px solid var(--gserp-border);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--gserp-text);
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  cursor: pointer;
+  position: relative;
+  box-sizing: border-box;
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+
+.gserp-select-trigger:hover {
+  border-color: var(--gserp-accent);
+}
+
+.gserp-select-trigger:focus-visible,
+.gserp-select-trigger[aria-expanded="true"] {
+  border-color: var(--gserp-accent);
+  box-shadow: 0 0 0 3px rgba(42, 92, 184, 0.16);
+  outline: none;
+}
+
+.gserp-flag-ico {
+  display: block;
+  flex-shrink: 0;
+  width: 22px;
+  height: 16px;
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px rgba(20, 23, 43, 0.10);
+}
+
+.gserp-trigger-text {
+  flex: 1;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gserp-select-caret {
+  position: absolute;
+  right: 12px;
+  font-size: 14px;
+  color: var(--gserp-text-muted);
+  pointer-events: none;
+  transition: transform .15s ease;
+}
+
+.gserp-select-trigger[aria-expanded="true"] .gserp-select-caret {
+  transform: rotate(180deg);
+}
+
+.gserp-listbox-panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  padding: 8px;
+  background: var(--gserp-bg);
+  border: 1px solid var(--gserp-border);
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(20,23,43,.16);
+  z-index: 30;
+}
+
+.gserp-listbox-search-wrap {
+  position: relative;
+  margin-bottom: 6px;
+}
+
+.gserp-listbox-search-icon {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 13px;
+  color: var(--gserp-text-muted);
+  pointer-events: none;
+}
+
+.gserp-listbox-search {
+  width: 100%;
+  height: 34px;
+  padding: 0 10px 0 30px;
+  border: 1px solid var(--gserp-border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--gserp-text);
+  font-family: 'Inter', sans-serif;
+  font-size: 13px;
+  outline: none;
+  box-sizing: border-box;
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+
+.gserp-listbox-search::placeholder {
+  color: var(--gserp-text-muted);
+}
+
+.gserp-listbox-search:focus {
+  border-color: var(--gserp-accent);
+  box-shadow: 0 0 0 3px rgba(42, 92, 184, 0.16);
+}
+
+.gserp-listbox {
+  max-height: 220px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gserp-listbox-empty {
+  margin: 0;
+  padding: 16px 8px;
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--gserp-text-muted);
+}
+
+.gserp-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 13.5px;
+  color: var(--gserp-text);
+}
+
+.gserp-option:hover,
+.gserp-option.gserp-option-active {
+  background: rgba(42, 92, 184, 0.09);
+}
+
+.gserp-option[aria-selected="true"] {
+  font-weight: 600;
+}
+
+.gserp-option .gserp-flag-ico {
+  width: 20px;
+  height: 15px;
+}
+
+.gserp-geo-tag {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 6px 10px;
+  border: 1px dashed var(--gserp-border);
+  border-radius: 8px;
+  background: rgba(200, 154, 70, 0.06);
+}
+
+.gserp-geo-label {
+  font-family: 'JetBrains Mono', 'Space Grotesk', monospace;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--gserp-gold);
+}
+
+.gserp-geo-value {
+  font-family: 'JetBrains Mono', 'Space Grotesk', monospace;
+  font-size: 11.5px;
+  color: var(--gserp-text-sec);
+  word-break: break-all;
+}
+
+.gserp-divider {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 18px 0 16px;
+}
+
+.gserp-divider-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--gserp-border);
+  flex-shrink: 0;
+}
+
+.gserp-divider-line {
+  flex: 1;
+  height: 0;
+  border-top: 1.5px dashed var(--gserp-border);
+}
+
+.gserp-btn {
+  width: 100%;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--gserp-accent), var(--gserp-accent-2));
+  color: #fff;
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, opacity 0.12s ease;
+  box-shadow: 0 4px 14px rgba(20, 57, 111, 0.28);
+}
+
+.gserp-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(20, 57, 111, 0.36);
+}
+
+.gserp-btn:active {
+  transform: translateY(0);
+  opacity: 0.92;
+}
+
+.gserp-btn:focus-visible {
+  outline: 2px solid var(--gserp-gold);
+  outline-offset: 2px;
+}
+
+.gserp-note {
+  font-size: 12px;
+  color: var(--gserp-text-muted);
+  margin: 12px 0 0;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.gserp-result {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--gserp-border);
+  border-top: 2px dashed var(--gserp-gold);
+  border-radius: 12px;
+  background: rgba(200, 154, 70, 0.07);
+  animation: gserp-fade-in 0.22s ease;
+}
+
+@keyframes gserp-fade-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.gserp-result-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.gserp-result-check {
+  color: #12b76a;
+  font-size: 18px;
+  margin-top: 1px;
+  flex-shrink: 0;
+}
+
+.gserp-result-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'Space Grotesk', 'Inter', sans-serif;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--gserp-text);
+}
+
+.gserp-result-title .gserp-flag-ico {
+  width: 20px;
+  height: 15px;
+}
+
+.gserp-result-title span:last-child {
+  word-break: break-word;
+}
+
+.gserp-result-sub {
+  font-size: 12px;
+  color: var(--gserp-text-sec);
+  margin-top: 2px;
+}
+
+.gserp-result-link {
+  margin-top: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--gserp-accent);
+  text-decoration: none;
+}
+
+.gserp-result-link:hover {
+  text-decoration: underline;
+}
+
+.gserp-result-hint {
+  margin: 10px 0 0;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--gserp-text-muted);
+}
+
+@media (max-width: 480px) {
+  .gserp-card { padding: 20px 18px 16px; border-radius: 14px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gserp-result, .gserp-btn, .gserp-input-wrap input.gserp-shake, .gserp-icon-wrap.gserp-stamp-pulse .gserp-icon {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+</style>
+</head>
+<body>
 <div class="gserp-tool">
 <svg style="display:none" aria-hidden="true">
 <symbol id="flag-in" viewBox="0 0 640 480"><path fill="#f93" d="M0 0h640v160H0z"/>
@@ -7053,9 +7600,21 @@
         <p class="gserp-listbox-empty" id="countryEmpty" hidden>No country matches your search.</p>
       </div>
     </div>
+  </div>
+
+  <div class="gserp-field">
+    <label for="city">City / Location <span class="gserp-label-opt">(optional — defaults to capital)</span></label>
+    <div class="gserp-input-wrap">
+      <i class="ti ti-map-pin gserp-input-icon" aria-hidden="true"></i>
+      <input type="text" id="city" class="gserp-input-has-clear" placeholder="Leave blank for country-wide results" autocomplete="off" />
+      <button type="button" id="cityClear" class="gserp-clear-btn" aria-label="Clear city for country-wide search" title="Clear city (country-wide)">
+        <i class="ti ti-x" aria-hidden="true"></i>
+      </button>
+    </div>
+    <p class="gserp-field-hint">Use City, State, Country for custom cities, or clear for country-wide SERP.</p>
     <div class="gserp-geo-tag">
       <span class="gserp-geo-label">GEO</span>
-      <span class="gserp-geo-value" id="geoValue">gl=in · hl=en · google.com</span>
+      <span class="gserp-geo-value" id="geoValue">gl=in · hl=en · uule=New Delhi,Delhi,India</span>
     </div>
   </div>
 
@@ -7092,498 +7651,6 @@
 </div>
 </div>
 
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap');
-
-.gserp-tool {
-  --gserp-accent: var(--accent-color, #2A5CB8);
-  --gserp-accent-2: var(--accent-color-2, #14396F);
-  --gserp-gold: #C89A46;
-  --gserp-bg: var(--surface-color, #FCFBF8);
-  --gserp-border: var(--border-color, #E3E7F0);
-  --gserp-text: var(--text-primary, #14172B);
-  --gserp-text-sec: var(--text-secondary, #5B6178);
-  --gserp-text-muted: var(--text-muted, #8C93A6);
-  --gserp-radius: 18px;
-  display: flex;
-  justify-content: center;
-  font-family: 'Inter', system-ui, sans-serif;
-  color: var(--gserp-text);
-  padding: 8px;
-}
-
-.gserp-tool .sr-only {
-  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
-  overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
-}
-
-.gserp-card {
-  width: 100%;
-  max-width: 440px;
-  margin: 0 auto;
-  background: var(--gserp-bg);
-  border: 1px solid var(--gserp-border);
-  border-radius: var(--gserp-radius);
-  padding: 26px 24px 20px;
-  box-shadow: 0 1px 2px rgba(20, 23, 43, 0.05), 0 14px 32px rgba(20, 23, 43, 0.08);
-  position: relative;
-}
-
-.gserp-header {
-  display: flex;
-  align-items: center;
-  gap: 15px;
-  margin-bottom: 22px;
-}
-
-.gserp-icon-wrap {
-  position: relative;
-  flex-shrink: 0;
-  width: 46px;
-  height: 46px;
-}
-
-.gserp-icon-wrap::after {
-  content: "";
-  position: absolute;
-  inset: -5px;
-  border-radius: 50%;
-  border: 1.5px dashed var(--gserp-gold);
-  opacity: 0.85;
-}
-
-.gserp-icon {
-  display: block;
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  box-shadow: 0 0 0 1px rgba(20, 23, 43, 0.08) inset;
-  transform-origin: 50% 50%;
-}
-
-@keyframes gserp-stamp {
-  0%   { transform: scale(1) rotate(0deg); }
-  30%  { transform: scale(0.86) rotate(-6deg); }
-  55%  { transform: scale(1.08) rotate(3deg); }
-  75%  { transform: scale(0.97) rotate(-1deg); }
-  100% { transform: scale(1) rotate(0deg); }
-}
-
-.gserp-icon-wrap.gserp-stamp-pulse .gserp-icon {
-  animation: gserp-stamp 0.5s cubic-bezier(.36,.07,.19,.97);
-}
-
-.gserp-title {
-  font-family: 'Space Grotesk', 'Inter', sans-serif;
-  font-size: 16.5px;
-  font-weight: 650;
-  letter-spacing: -0.01em;
-  line-height: 1.3;
-}
-
-.gserp-subtitle {
-  font-size: 12.5px;
-  color: var(--gserp-text-sec);
-  margin-top: 3px;
-  line-height: 1.4;
-}
-
-.gserp-field {
-  margin-bottom: 14px;
-}
-
-.gserp-field label {
-  display: block;
-  font-size: 12.5px;
-  font-weight: 500;
-  color: var(--gserp-text-sec);
-  margin-bottom: 6px;
-}
-
-.gserp-input-wrap {
-  position: relative;
-  display: flex;
-  align-items: center;
-}
-
-.gserp-input-icon {
-  position: absolute;
-  left: 12px;
-  font-size: 15px;
-  color: var(--gserp-text-muted);
-  pointer-events: none;
-}
-
-.gserp-input-wrap input {
-  width: 100%;
-  height: 42px;
-  padding: 0 14px 0 36px;
-  border: 1px solid var(--gserp-border);
-  border-radius: 10px;
-  background: transparent;
-  color: var(--gserp-text);
-  font-family: 'Inter', sans-serif;
-  font-size: 14px;
-  outline: none;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
-  box-sizing: border-box;
-}
-
-.gserp-input-wrap input::placeholder {
-  color: var(--gserp-text-muted);
-}
-
-.gserp-input-wrap input:focus {
-  border-color: var(--gserp-accent);
-  box-shadow: 0 0 0 3px rgba(42, 92, 184, 0.16);
-}
-
-.gserp-input-wrap input.gserp-shake {
-  animation: gserp-shake 0.32s ease;
-  border-color: #e5484d;
-}
-
-@keyframes gserp-shake {
-  0%, 100% { transform: translateX(0); }
-  25% { transform: translateX(-4px); }
-  75% { transform: translateX(4px); }
-}
-
-/* Custom country select */
-.gserp-select-wrap {
-  position: relative;
-}
-
-.gserp-select-trigger {
-  width: 100%;
-  height: 42px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 0 34px 0 10px;
-  border: 1px solid var(--gserp-border);
-  border-radius: 10px;
-  background: transparent;
-  color: var(--gserp-text);
-  font-family: 'Inter', sans-serif;
-  font-size: 14px;
-  cursor: pointer;
-  position: relative;
-  box-sizing: border-box;
-  transition: border-color .15s ease, box-shadow .15s ease;
-}
-
-.gserp-select-trigger:hover {
-  border-color: var(--gserp-accent);
-}
-
-.gserp-select-trigger:focus-visible,
-.gserp-select-trigger[aria-expanded="true"] {
-  border-color: var(--gserp-accent);
-  box-shadow: 0 0 0 3px rgba(42, 92, 184, 0.16);
-  outline: none;
-}
-
-.gserp-flag-ico {
-  display: block;
-  flex-shrink: 0;
-  width: 22px;
-  height: 16px;
-  border-radius: 3px;
-  box-shadow: 0 0 0 1px rgba(20, 23, 43, 0.10);
-}
-
-.gserp-trigger-text {
-  flex: 1;
-  text-align: left;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.gserp-select-caret {
-  position: absolute;
-  right: 12px;
-  font-size: 14px;
-  color: var(--gserp-text-muted);
-  pointer-events: none;
-  transition: transform .15s ease;
-}
-
-.gserp-select-trigger[aria-expanded="true"] .gserp-select-caret {
-  transform: rotate(180deg);
-}
-
-.gserp-listbox-panel {
-  position: absolute;
-  top: calc(100% + 6px);
-  left: 0;
-  right: 0;
-  padding: 8px;
-  background: var(--gserp-bg);
-  border: 1px solid var(--gserp-border);
-  border-radius: 12px;
-  box-shadow: 0 10px 30px rgba(20,23,43,.16);
-  z-index: 30;
-}
-
-.gserp-listbox-search-wrap {
-  position: relative;
-  margin-bottom: 6px;
-}
-
-.gserp-listbox-search-icon {
-  position: absolute;
-  left: 10px;
-  top: 50%;
-  transform: translateY(-50%);
-  font-size: 13px;
-  color: var(--gserp-text-muted);
-  pointer-events: none;
-}
-
-.gserp-listbox-search {
-  width: 100%;
-  height: 34px;
-  padding: 0 10px 0 30px;
-  border: 1px solid var(--gserp-border);
-  border-radius: 8px;
-  background: transparent;
-  color: var(--gserp-text);
-  font-family: 'Inter', sans-serif;
-  font-size: 13px;
-  outline: none;
-  box-sizing: border-box;
-  transition: border-color .15s ease, box-shadow .15s ease;
-}
-
-.gserp-listbox-search::placeholder {
-  color: var(--gserp-text-muted);
-}
-
-.gserp-listbox-search:focus {
-  border-color: var(--gserp-accent);
-  box-shadow: 0 0 0 3px rgba(42, 92, 184, 0.16);
-}
-
-.gserp-listbox {
-  max-height: 220px;
-  overflow-y: auto;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.gserp-listbox-empty {
-  margin: 0;
-  padding: 16px 8px;
-  text-align: center;
-  font-size: 12.5px;
-  color: var(--gserp-text-muted);
-}
-
-.gserp-option {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 10px;
-  border-radius: 8px;
-  cursor: pointer;
-  font-size: 13.5px;
-  color: var(--gserp-text);
-}
-
-.gserp-option:hover,
-.gserp-option.gserp-option-active {
-  background: rgba(42, 92, 184, 0.09);
-}
-
-.gserp-option[aria-selected="true"] {
-  font-weight: 600;
-}
-
-.gserp-option .gserp-flag-ico {
-  width: 20px;
-  height: 15px;
-}
-
-.gserp-geo-tag {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 8px;
-  padding: 6px 10px;
-  border: 1px dashed var(--gserp-border);
-  border-radius: 8px;
-  background: rgba(200, 154, 70, 0.06);
-}
-
-.gserp-geo-label {
-  font-family: 'JetBrains Mono', 'Space Grotesk', monospace;
-  font-size: 9.5px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  color: var(--gserp-gold);
-}
-
-.gserp-geo-value {
-  font-family: 'JetBrains Mono', 'Space Grotesk', monospace;
-  font-size: 11.5px;
-  color: var(--gserp-text-sec);
-  word-break: break-all;
-}
-
-.gserp-divider {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin: 18px 0 16px;
-}
-
-.gserp-divider-dot {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--gserp-border);
-  flex-shrink: 0;
-}
-
-.gserp-divider-line {
-  flex: 1;
-  height: 0;
-  border-top: 1.5px dashed var(--gserp-border);
-}
-
-.gserp-btn {
-  width: 100%;
-  height: 44px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  border: none;
-  border-radius: 10px;
-  background: linear-gradient(135deg, var(--gserp-accent), var(--gserp-accent-2));
-  color: #fff;
-  font-family: 'Inter', sans-serif;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: transform 0.12s ease, box-shadow 0.12s ease, opacity 0.12s ease;
-  box-shadow: 0 4px 14px rgba(20, 57, 111, 0.28);
-}
-
-.gserp-btn:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 6px 18px rgba(20, 57, 111, 0.36);
-}
-
-.gserp-btn:active {
-  transform: translateY(0);
-  opacity: 0.92;
-}
-
-.gserp-btn:focus-visible {
-  outline: 2px solid var(--gserp-gold);
-  outline-offset: 2px;
-}
-
-.gserp-note {
-  font-size: 12px;
-  color: var(--gserp-text-muted);
-  margin: 12px 0 0;
-  line-height: 1.5;
-  text-align: center;
-}
-
-.gserp-result {
-  margin-top: 16px;
-  padding: 14px 16px;
-  border: 1px solid var(--gserp-border);
-  border-top: 2px dashed var(--gserp-gold);
-  border-radius: 12px;
-  background: rgba(200, 154, 70, 0.07);
-  animation: gserp-fade-in 0.22s ease;
-}
-
-@keyframes gserp-fade-in {
-  from { opacity: 0; transform: translateY(-4px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-.gserp-result-top {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-}
-
-.gserp-result-check {
-  color: #12b76a;
-  font-size: 18px;
-  margin-top: 1px;
-  flex-shrink: 0;
-}
-
-.gserp-result-title {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-family: 'Space Grotesk', 'Inter', sans-serif;
-  font-size: 13.5px;
-  font-weight: 600;
-  color: var(--gserp-text);
-}
-
-.gserp-result-title .gserp-flag-ico {
-  width: 20px;
-  height: 15px;
-}
-
-.gserp-result-title span:last-child {
-  word-break: break-word;
-}
-
-.gserp-result-sub {
-  font-size: 12px;
-  color: var(--gserp-text-sec);
-  margin-top: 2px;
-}
-
-.gserp-result-link {
-  margin-top: 12px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--gserp-accent);
-  text-decoration: none;
-}
-
-.gserp-result-link:hover {
-  text-decoration: underline;
-}
-
-.gserp-result-hint {
-  margin: 10px 0 0;
-  font-size: 11.5px;
-  line-height: 1.5;
-  color: var(--gserp-text-muted);
-}
-
-@media (max-width: 480px) {
-  .gserp-card { padding: 20px 18px 16px; border-radius: 14px; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .gserp-result, .gserp-btn, .gserp-input-wrap input.gserp-shake, .gserp-icon-wrap.gserp-stamp-pulse .gserp-icon {
-    animation: none !important;
-    transition: none !important;
-  }
-}
-</style>
-
 <script>
 (function(){
   // Adds a small search/globe favicon, but only if the host page doesn't
@@ -7604,205 +7671,206 @@
     document.head.appendChild(link);
   })();
 
+  // [displayName, gl, hl, domain, defaultCapitalCanonical, canonicalCountryOverride?]
   var countries = [
-    ["Afghanistan","af","fa","google.com"],
-    ["Albania","al","sq","google.com"],
-    ["Algeria","dz","ar","google.com"],
-    ["Andorra","ad","ca","google.com"],
-    ["Angola","ao","pt","google.com"],
-    ["Antigua and Barbuda","ag","en","google.com"],
-    ["Argentina","ar","es","google.com"],
-    ["Armenia","am","hy","google.com"],
-    ["Australia","au","en","google.com"],
-    ["Austria","at","de","google.com"],
-    ["Azerbaijan","az","az","google.com"],
-    ["Bahamas","bs","en","google.com"],
-    ["Bahrain","bh","ar","google.com"],
-    ["Bangladesh","bd","bn","google.com"],
-    ["Barbados","bb","en","google.com"],
-    ["Belarus","by","ru","google.com"],
-    ["Belgium","be","nl","google.com"],
-    ["Belize","bz","en","google.com"],
-    ["Benin","bj","fr","google.com"],
-    ["Bhutan","bt","en","google.com"],
-    ["Bolivia","bo","es","google.com"],
-    ["Bosnia and Herzegovina","ba","bs","google.com"],
-    ["Botswana","bw","en","google.com"],
-    ["Brazil","br","pt-BR","google.com"],
-    ["Brunei","bn","ms","google.com"],
-    ["Bulgaria","bg","bg","google.com"],
-    ["Burkina Faso","bf","fr","google.com"],
-    ["Burundi","bi","fr","google.com"],
-    ["Cabo Verde","cv","pt","google.com"],
-    ["Cambodia","kh","km","google.com"],
-    ["Cameroon","cm","fr","google.com"],
-    ["Canada","ca","en","google.com"],
-    ["Central African Republic","cf","fr","google.com"],
-    ["Chad","td","fr","google.com"],
-    ["Chile","cl","es","google.com"],
-    ["China","cn","zh-CN","google.com"],
-    ["Colombia","co","es","google.com"],
-    ["Comoros","km","fr","google.com"],
-    ["Costa Rica","cr","es","google.com"],
-    ["Croatia","hr","hr","google.com"],
-    ["Cuba","cu","es","google.com"],
-    ["Cyprus","cy","el","google.com"],
-    ["Czechia","cz","cs","google.com"],
-    ["DR Congo","cd","fr","google.com"],
-    ["Denmark","dk","da","google.com"],
-    ["Djibouti","dj","fr","google.com"],
-    ["Dominica","dm","en","google.com"],
-    ["Dominican Republic","do","es","google.com"],
-    ["Ecuador","ec","es","google.com"],
-    ["Egypt","eg","ar","google.com"],
-    ["El Salvador","sv","es","google.com"],
-    ["Equatorial Guinea","gq","es","google.com"],
-    ["Eritrea","er","en","google.com"],
-    ["Estonia","ee","et","google.com"],
-    ["Eswatini","sz","en","google.com"],
-    ["Ethiopia","et","am","google.com"],
-    ["Fiji","fj","en","google.com"],
-    ["Finland","fi","fi","google.com"],
-    ["France","fr","fr","google.com"],
-    ["Gabon","ga","fr","google.com"],
-    ["Gambia","gm","en","google.com"],
-    ["Georgia","ge","ka","google.com"],
-    ["Germany","de","de","google.com"],
-    ["Ghana","gh","en","google.com"],
-    ["Greece","gr","el","google.com"],
-    ["Grenada","gd","en","google.com"],
-    ["Guatemala","gt","es","google.com"],
-    ["Guinea","gn","fr","google.com"],
-    ["Guinea-Bissau","gw","pt","google.com"],
-    ["Guyana","gy","en","google.com"],
-    ["Haiti","ht","fr","google.com"],
-    ["Honduras","hn","es","google.com"],
-    ["Hong Kong","hk","zh-HK","google.com"],
-    ["Hungary","hu","hu","google.com"],
-    ["Iceland","is","is","google.com"],
-    ["India","in","en","google.com"],
-    ["Indonesia","id","id","google.com"],
-    ["Iran","ir","fa","google.com"],
-    ["Iraq","iq","ar","google.com"],
-    ["Ireland","ie","en","google.com"],
-    ["Israel","il","he","google.com"],
-    ["Italy","it","it","google.com"],
-    ["Ivory Coast","ci","fr","google.com"],
-    ["Jamaica","jm","en","google.com"],
-    ["Japan","jp","ja","google.com"],
-    ["Jordan","jo","ar","google.com"],
-    ["Kazakhstan","kz","kk","google.com"],
-    ["Kenya","ke","en","google.com"],
-    ["Kiribati","ki","en","google.com"],
-    ["Kuwait","kw","ar","google.com"],
-    ["Kyrgyzstan","kg","ky","google.com"],
-    ["Laos","la","lo","google.com"],
-    ["Latvia","lv","lv","google.com"],
-    ["Lebanon","lb","ar","google.com"],
-    ["Lesotho","ls","en","google.com"],
-    ["Liberia","lr","en","google.com"],
-    ["Libya","ly","ar","google.com"],
-    ["Liechtenstein","li","de","google.com"],
-    ["Lithuania","lt","lt","google.com"],
-    ["Luxembourg","lu","fr","google.com"],
-    ["Macau","mo","zh-HK","google.com"],
-    ["Madagascar","mg","fr","google.com"],
-    ["Malawi","mw","en","google.com"],
-    ["Malaysia","my","ms","google.com"],
-    ["Maldives","mv","en","google.com"],
-    ["Mali","ml","fr","google.com"],
-    ["Malta","mt","en","google.com"],
-    ["Marshall Islands","mh","en","google.com"],
-    ["Mauritania","mr","ar","google.com"],
-    ["Mauritius","mu","en","google.com"],
-    ["Mexico","mx","es","google.com"],
-    ["Micronesia","fm","en","google.com"],
-    ["Moldova","md","ro","google.com"],
-    ["Monaco","mc","fr","google.com"],
-    ["Mongolia","mn","mn","google.com"],
-    ["Montenegro","me","sr","google.com"],
-    ["Morocco","ma","ar","google.com"],
-    ["Mozambique","mz","pt","google.com"],
-    ["Myanmar","mm","my","google.com"],
-    ["Namibia","na","en","google.com"],
-    ["Nauru","nr","en","google.com"],
-    ["Nepal","np","ne","google.com"],
-    ["Netherlands","nl","nl","google.com"],
-    ["New Zealand","nz","en","google.com"],
-    ["Nicaragua","ni","es","google.com"],
-    ["Niger","ne","fr","google.com"],
-    ["Nigeria","ng","en","google.com"],
-    ["North Korea","kp","ko","google.com"],
-    ["North Macedonia","mk","mk","google.com"],
-    ["Norway","no","no","google.com"],
-    ["Oman","om","ar","google.com"],
-    ["Pakistan","pk","en","google.com"],
-    ["Palau","pw","en","google.com"],
-    ["Palestine","ps","ar","google.com"],
-    ["Panama","pa","es","google.com"],
-    ["Papua New Guinea","pg","en","google.com"],
-    ["Paraguay","py","es","google.com"],
-    ["Peru","pe","es","google.com"],
-    ["Philippines","ph","en","google.com"],
-    ["Poland","pl","pl","google.com"],
-    ["Portugal","pt","pt","google.com"],
-    ["Qatar","qa","ar","google.com"],
-    ["Republic of the Congo","cg","fr","google.com"],
-    ["Romania","ro","ro","google.com"],
-    ["Russia","ru","ru","google.com"],
-    ["Rwanda","rw","rw","google.com"],
-    ["Saint Kitts and Nevis","kn","en","google.com"],
-    ["Saint Lucia","lc","en","google.com"],
-    ["Saint Vincent and the Grenadines","vc","en","google.com"],
-    ["Samoa","ws","en","google.com"],
-    ["San Marino","sm","it","google.com"],
-    ["Sao Tome and Principe","st","pt","google.com"],
-    ["Saudi Arabia","sa","ar","google.com"],
-    ["Senegal","sn","fr","google.com"],
-    ["Serbia","rs","sr","google.com"],
-    ["Seychelles","sc","en","google.com"],
-    ["Sierra Leone","sl","en","google.com"],
-    ["Singapore","sg","en","google.com"],
-    ["Slovakia","sk","sk","google.com"],
-    ["Slovenia","si","sl","google.com"],
-    ["Solomon Islands","sb","en","google.com"],
-    ["Somalia","so","so","google.com"],
-    ["South Africa","za","en","google.com"],
-    ["South Korea","kr","ko","google.com"],
-    ["South Sudan","ss","en","google.com"],
-    ["Spain","es","es","google.com"],
-    ["Sri Lanka","lk","si","google.com"],
-    ["Sudan","sd","ar","google.com"],
-    ["Suriname","sr","nl","google.com"],
-    ["Sweden","se","sv","google.com"],
-    ["Switzerland","ch","de","google.com"],
-    ["Syria","sy","ar","google.com"],
-    ["Taiwan","tw","zh-TW","google.com"],
-    ["Tajikistan","tj","tg","google.com"],
-    ["Tanzania","tz","sw","google.com"],
-    ["Thailand","th","th","google.com"],
-    ["Timor-Leste","tl","pt","google.com"],
-    ["Togo","tg","fr","google.com"],
-    ["Tonga","to","en","google.com"],
-    ["Trinidad and Tobago","tt","en","google.com"],
-    ["Tunisia","tn","ar","google.com"],
-    ["Turkey","tr","tr","google.com"],
-    ["Turkmenistan","tm","tk","google.com"],
-    ["Tuvalu","tv","en","google.com"],
-    ["UAE","ae","ar","google.com"],
-    ["Uganda","ug","en","google.com"],
-    ["Ukraine","ua","uk","google.com"],
-    ["United Kingdom","gb","en","google.com"],
-    ["United States","us","en","google.com"],
-    ["Uruguay","uy","es","google.com"],
-    ["Uzbekistan","uz","uz","google.com"],
-    ["Vanuatu","vu","en","google.com"],
-    ["Vatican City","va","it","google.com"],
-    ["Venezuela","ve","es","google.com"],
-    ["Vietnam","vn","vi","google.com"],
-    ["Yemen","ye","ar","google.com"],
-    ["Zambia","zm","en","google.com"],
-    ["Zimbabwe","zw","en","google.com"]
+    ["Afghanistan","af","fa","google.com","Kabul,Kabul,Afghanistan"],
+    ["Albania","al","sq","google.com","Tirana,Tirana,Albania"],
+    ["Algeria","dz","ar","google.com","Algiers,Algiers Province,Algeria"],
+    ["Andorra","ad","ca","google.com","Andorra la Vella,Andorra"],
+    ["Angola","ao","pt","google.com","Luanda,Luanda,Angola"],
+    ["Antigua and Barbuda","ag","en","google.com","Saint John's,Antigua and Barbuda"],
+    ["Argentina","ar","es","google.com","Buenos Aires,Buenos Aires,Argentina"],
+    ["Armenia","am","hy","google.com","Yerevan,Yerevan,Armenia"],
+    ["Australia","au","en","google.com","Canberra,Australian Capital Territory,Australia"],
+    ["Austria","at","de","google.com","Vienna,Vienna,Austria"],
+    ["Azerbaijan","az","az","google.com","Baku,Azerbaijan"],
+    ["Bahamas","bs","en","google.com","Nassau,The Bahamas","The Bahamas"],
+    ["Bahrain","bh","ar","google.com","Manama,Capital Governorate,Bahrain"],
+    ["Bangladesh","bd","bn","google.com","Dhaka,Dhaka Division,Bangladesh"],
+    ["Barbados","bb","en","google.com","Bridgetown,Barbados"],
+    ["Belarus","by","ru","google.com","Minsk,Minsk,Belarus"],
+    ["Belgium","be","nl","google.com","Brussels,Brussels,Belgium"],
+    ["Belize","bz","en","google.com","Belmopan,Belize"],
+    ["Benin","bj","fr","google.com","Porto-Novo,Benin"],
+    ["Bhutan","bt","en","google.com","Thimphu,Thimphu,Bhutan"],
+    ["Bolivia","bo","es","google.com","La Paz,La Paz Department,Bolivia"],
+    ["Bosnia and Herzegovina","ba","bs","google.com","Sarajevo,Federation of Bosnia and Herzegovina,Bosnia and Herzegovina"],
+    ["Botswana","bw","en","google.com","Gaborone,Botswana"],
+    ["Brazil","br","pt-BR","google.com","Brasilia,Federal District,Brazil"],
+    ["Brunei","bn","ms","google.com","Bandar Seri Begawan,Brunei"],
+    ["Bulgaria","bg","bg","google.com","Sofia,Sofia City Province,Bulgaria"],
+    ["Burkina Faso","bf","fr","google.com","Ouagadougou,Centre,Burkina Faso"],
+    ["Burundi","bi","fr","google.com","Gitega,Burundi"],
+    ["Cabo Verde","cv","pt","google.com","Praia,Cabo Verde"],
+    ["Cambodia","kh","km","google.com","Phnom Penh,Phnom Penh,Cambodia"],
+    ["Cameroon","cm","fr","google.com","Yaounde,Centre,Cameroon"],
+    ["Canada","ca","en","google.com","Ottawa,Ontario,Canada"],
+    ["Central African Republic","cf","fr","google.com","Bangui,Central African Republic"],
+    ["Chad","td","fr","google.com","N'Djamena,Chad"],
+    ["Chile","cl","es","google.com","Santiago,Santiago Metropolitan Region,Chile"],
+    ["China","cn","zh-CN","google.com","Beijing,Beijing,China"],
+    ["Colombia","co","es","google.com","Bogota,Bogota,Colombia"],
+    ["Comoros","km","fr","google.com","Moroni,Comoros"],
+    ["Costa Rica","cr","es","google.com","San Jose,San Jose,Costa Rica"],
+    ["Croatia","hr","hr","google.com","Zagreb,City of Zagreb,Croatia"],
+    ["Cuba","cu","es","google.com","Havana,Havana,Cuba"],
+    ["Cyprus","cy","el","google.com","Nicosia,Nicosia,Cyprus"],
+    ["Czechia","cz","cs","google.com","Prague,Prague,Czechia"],
+    ["DR Congo","cd","fr","google.com","Kinshasa,Kinshasa,Democratic Republic of the Congo","Democratic Republic of the Congo"],
+    ["Denmark","dk","da","google.com","Copenhagen,Capital Region of Denmark,Denmark"],
+    ["Djibouti","dj","fr","google.com","Djibouti,Djibouti"],
+    ["Dominica","dm","en","google.com","Roseau,Dominica"],
+    ["Dominican Republic","do","es","google.com","Santo Domingo,Distrito Nacional,Dominican Republic"],
+    ["Ecuador","ec","es","google.com","Quito,Pichincha,Ecuador"],
+    ["Egypt","eg","ar","google.com","Cairo,Cairo Governorate,Egypt"],
+    ["El Salvador","sv","es","google.com","San Salvador,San Salvador Department,El Salvador"],
+    ["Equatorial Guinea","gq","es","google.com","Malabo,Equatorial Guinea"],
+    ["Eritrea","er","en","google.com","Asmara,Eritrea"],
+    ["Estonia","ee","et","google.com","Tallinn,Harju County,Estonia"],
+    ["Eswatini","sz","en","google.com","Mbabane,Eswatini"],
+    ["Ethiopia","et","am","google.com","Addis Ababa,Addis Ababa,Ethiopia"],
+    ["Fiji","fj","en","google.com","Suva,Fiji"],
+    ["Finland","fi","fi","google.com","Helsinki,Uusimaa,Finland"],
+    ["France","fr","fr","google.com","Paris,Ile-de-France,France"],
+    ["Gabon","ga","fr","google.com","Libreville,Gabon"],
+    ["Gambia","gm","en","google.com","Banjul,The Gambia","The Gambia"],
+    ["Georgia","ge","ka","google.com","Tbilisi,Tbilisi,Georgia"],
+    ["Germany","de","de","google.com","Berlin,Berlin,Germany"],
+    ["Ghana","gh","en","google.com","Accra,Greater Accra Region,Ghana"],
+    ["Greece","gr","el","google.com","Athens,Attica,Greece"],
+    ["Grenada","gd","en","google.com","Saint George's,Grenada"],
+    ["Guatemala","gt","es","google.com","Guatemala City,Guatemala Department,Guatemala"],
+    ["Guinea","gn","fr","google.com","Conakry,Conakry,Guinea"],
+    ["Guinea-Bissau","gw","pt","google.com","Bissau,Guinea-Bissau"],
+    ["Guyana","gy","en","google.com","Georgetown,Guyana"],
+    ["Haiti","ht","fr","google.com","Port-au-Prince,Ouest,Haiti"],
+    ["Honduras","hn","es","google.com","Tegucigalpa,Francisco Morazan,Honduras"],
+    ["Hong Kong","hk","zh-HK","google.com","Hong Kong,Hong Kong"],
+    ["Hungary","hu","hu","google.com","Budapest,Budapest,Hungary"],
+    ["Iceland","is","is","google.com","Reykjavik,Capital Region,Iceland"],
+    ["India","in","en","google.com","New Delhi,Delhi,India"],
+    ["Indonesia","id","id","google.com","Jakarta,Jakarta,Indonesia"],
+    ["Iran","ir","fa","google.com","Tehran,Tehran Province,Iran"],
+    ["Iraq","iq","ar","google.com","Baghdad,Baghdad Governorate,Iraq"],
+    ["Ireland","ie","en","google.com","Dublin,County Dublin,Ireland"],
+    ["Israel","il","he","google.com","Jerusalem,Jerusalem District,Israel"],
+    ["Italy","it","it","google.com","Rome,Lazio,Italy"],
+    ["Ivory Coast","ci","fr","google.com","Yamoussoukro,Cote d'Ivoire","Cote d'Ivoire"],
+    ["Jamaica","jm","en","google.com","Kingston,Surrey,Jamaica"],
+    ["Japan","jp","ja","google.com","Tokyo,Tokyo,Japan"],
+    ["Jordan","jo","ar","google.com","Amman,Amman Governorate,Jordan"],
+    ["Kazakhstan","kz","kk","google.com","Astana,Astana,Kazakhstan"],
+    ["Kenya","ke","en","google.com","Nairobi,Nairobi County,Kenya"],
+    ["Kiribati","ki","en","google.com","Tarawa,Kiribati"],
+    ["Kuwait","kw","ar","google.com","Kuwait City,Al Asimah,Kuwait"],
+    ["Kyrgyzstan","kg","ky","google.com","Bishkek,Bishkek,Kyrgyzstan"],
+    ["Laos","la","lo","google.com","Vientiane,Vientiane Prefecture,Laos"],
+    ["Latvia","lv","lv","google.com","Riga,Riga,Latvia"],
+    ["Lebanon","lb","ar","google.com","Beirut,Beirut Governorate,Lebanon"],
+    ["Lesotho","ls","en","google.com","Maseru,Lesotho"],
+    ["Liberia","lr","en","google.com","Monrovia,Montserrado,Liberia"],
+    ["Libya","ly","ar","google.com","Tripoli,Tripoli District,Libya"],
+    ["Liechtenstein","li","de","google.com","Vaduz,Liechtenstein"],
+    ["Lithuania","lt","lt","google.com","Vilnius,Vilnius County,Lithuania"],
+    ["Luxembourg","lu","fr","google.com","Luxembourg,Luxembourg"],
+    ["Macau","mo","zh-HK","google.com","Macau,Macau"],
+    ["Madagascar","mg","fr","google.com","Antananarivo,Analamanga,Madagascar"],
+    ["Malawi","mw","en","google.com","Lilongwe,Central Region,Malawi"],
+    ["Malaysia","my","ms","google.com","Kuala Lumpur,Federal Territory of Kuala Lumpur,Malaysia"],
+    ["Maldives","mv","en","google.com","Male,Maldives"],
+    ["Mali","ml","fr","google.com","Bamako,Bamako,Mali"],
+    ["Malta","mt","en","google.com","Valletta,Malta"],
+    ["Marshall Islands","mh","en","google.com","Majuro,Marshall Islands"],
+    ["Mauritania","mr","ar","google.com","Nouakchott,Mauritania"],
+    ["Mauritius","mu","en","google.com","Port Louis,Mauritius"],
+    ["Mexico","mx","es","google.com","Mexico City,Mexico City,Mexico"],
+    ["Micronesia","fm","en","google.com","Palikir,Federated States of Micronesia","Federated States of Micronesia"],
+    ["Moldova","md","ro","google.com","Chisinau,Chisinau,Moldova"],
+    ["Monaco","mc","fr","google.com","Monaco,Monaco"],
+    ["Mongolia","mn","mn","google.com","Ulaanbaatar,Ulaanbaatar,Mongolia"],
+    ["Montenegro","me","sr","google.com","Podgorica,Podgorica,Montenegro"],
+    ["Morocco","ma","ar","google.com","Rabat,Rabat-Sale-Kenitra,Morocco"],
+    ["Mozambique","mz","pt","google.com","Maputo,Maputo,Mozambique"],
+    ["Myanmar","mm","my","google.com","Naypyidaw,Naypyidaw Union Territory,Myanmar"],
+    ["Namibia","na","en","google.com","Windhoek,Khomas,Namibia"],
+    ["Nauru","nr","en","google.com","Yaren,Nauru"],
+    ["Nepal","np","ne","google.com","Kathmandu,Bagmati Province,Nepal"],
+    ["Netherlands","nl","nl","google.com","Amsterdam,North Holland,Netherlands"],
+    ["New Zealand","nz","en","google.com","Wellington,Wellington,New Zealand"],
+    ["Nicaragua","ni","es","google.com","Managua,Managua,Nicaragua"],
+    ["Niger","ne","fr","google.com","Niamey,Niamey,Niger"],
+    ["Nigeria","ng","en","google.com","Abuja,Federal Capital Territory,Nigeria"],
+    ["North Korea","kp","ko","google.com","Pyongyang,North Korea"],
+    ["North Macedonia","mk","mk","google.com","Skopje,Greater Skopje,North Macedonia"],
+    ["Norway","no","no","google.com","Oslo,Oslo,Norway"],
+    ["Oman","om","ar","google.com","Muscat,Muscat Governorate,Oman"],
+    ["Pakistan","pk","en","google.com","Islamabad,Islamabad Capital Territory,Pakistan"],
+    ["Palau","pw","en","google.com","Ngerulmud,Palau"],
+    ["Palestine","ps","ar","google.com","Ramallah,Palestine"],
+    ["Panama","pa","es","google.com","Panama City,Panama Province,Panama"],
+    ["Papua New Guinea","pg","en","google.com","Port Moresby,National Capital District,Papua New Guinea"],
+    ["Paraguay","py","es","google.com","Asuncion,Asuncion,Paraguay"],
+    ["Peru","pe","es","google.com","Lima,Lima Province,Peru"],
+    ["Philippines","ph","en","google.com","Manila,Metro Manila,Philippines"],
+    ["Poland","pl","pl","google.com","Warsaw,Masovian Voivodeship,Poland"],
+    ["Portugal","pt","pt","google.com","Lisbon,Lisbon,Portugal"],
+    ["Qatar","qa","ar","google.com","Doha,Doha,Qatar"],
+    ["Republic of the Congo","cg","fr","google.com","Brazzaville,Brazzaville,Republic of the Congo"],
+    ["Romania","ro","ro","google.com","Bucharest,Bucharest,Romania"],
+    ["Russia","ru","ru","google.com","Moscow,Moscow,Russia"],
+    ["Rwanda","rw","rw","google.com","Kigali,Kigali City,Rwanda"],
+    ["Saint Kitts and Nevis","kn","en","google.com","Basseterre,Saint Kitts and Nevis"],
+    ["Saint Lucia","lc","en","google.com","Castries,Saint Lucia"],
+    ["Saint Vincent and the Grenadines","vc","en","google.com","Kingstown,Saint Vincent and the Grenadines"],
+    ["Samoa","ws","en","google.com","Apia,Samoa"],
+    ["San Marino","sm","it","google.com","San Marino,San Marino"],
+    ["Sao Tome and Principe","st","pt","google.com","Sao Tome,Sao Tome and Principe"],
+    ["Saudi Arabia","sa","ar","google.com","Riyadh,Riyadh Province,Saudi Arabia"],
+    ["Senegal","sn","fr","google.com","Dakar,Dakar,Senegal"],
+    ["Serbia","rs","sr","google.com","Belgrade,Central Serbia,Serbia"],
+    ["Seychelles","sc","en","google.com","Victoria,Seychelles"],
+    ["Sierra Leone","sl","en","google.com","Freetown,Western Area,Sierra Leone"],
+    ["Singapore","sg","en","google.com","Singapore,Singapore"],
+    ["Slovakia","sk","sk","google.com","Bratislava,Bratislava Region,Slovakia"],
+    ["Slovenia","si","sl","google.com","Ljubljana,Ljubljana,Slovenia"],
+    ["Solomon Islands","sb","en","google.com","Honiara,Solomon Islands"],
+    ["Somalia","so","so","google.com","Mogadishu,Banaadir,Somalia"],
+    ["South Africa","za","en","google.com","Pretoria,Gauteng,South Africa"],
+    ["South Korea","kr","ko","google.com","Seoul,Seoul,South Korea"],
+    ["South Sudan","ss","en","google.com","Juba,Central Equatoria,South Sudan"],
+    ["Spain","es","es","google.com","Madrid,Community of Madrid,Spain"],
+    ["Sri Lanka","lk","si","google.com","Colombo,Western Province,Sri Lanka"],
+    ["Sudan","sd","ar","google.com","Khartoum,Khartoum,Sudan"],
+    ["Suriname","sr","nl","google.com","Paramaribo,Paramaribo,Suriname"],
+    ["Sweden","se","sv","google.com","Stockholm,Stockholm County,Sweden"],
+    ["Switzerland","ch","de","google.com","Bern,Canton of Bern,Switzerland"],
+    ["Syria","sy","ar","google.com","Damascus,Damascus Governorate,Syria"],
+    ["Taiwan","tw","zh-TW","google.com","Taipei,Taipei City,Taiwan"],
+    ["Tajikistan","tj","tg","google.com","Dushanbe,Dushanbe,Tajikistan"],
+    ["Tanzania","tz","sw","google.com","Dodoma,Dodoma Region,Tanzania"],
+    ["Thailand","th","th","google.com","Bangkok,Bangkok,Thailand"],
+    ["Timor-Leste","tl","pt","google.com","Dili,Timor-Leste"],
+    ["Togo","tg","fr","google.com","Lome,Maritime,Togo"],
+    ["Tonga","to","en","google.com","Nuku'alofa,Tonga"],
+    ["Trinidad and Tobago","tt","en","google.com","Port of Spain,Trinidad and Tobago"],
+    ["Tunisia","tn","ar","google.com","Tunis,Tunis,Tunisia"],
+    ["Turkey","tr","tr","google.com","Ankara,Ankara,Turkey"],
+    ["Turkmenistan","tm","tk","google.com","Ashgabat,Ashgabat,Turkmenistan"],
+    ["Tuvalu","tv","en","google.com","Funafuti,Tuvalu"],
+    ["UAE","ae","ar","google.com","Abu Dhabi,Abu Dhabi,United Arab Emirates","United Arab Emirates"],
+    ["Uganda","ug","en","google.com","Kampala,Central Region,Uganda"],
+    ["Ukraine","ua","uk","google.com","Kyiv,Kyiv,Ukraine"],
+    ["United Kingdom","gb","en","google.com","London,England,United Kingdom"],
+    ["United States","us","en","google.com","Washington,District of Columbia,United States"],
+    ["Uruguay","uy","es","google.com","Montevideo,Montevideo Department,Uruguay"],
+    ["Uzbekistan","uz","uz","google.com","Tashkent,Tashkent,Uzbekistan"],
+    ["Vanuatu","vu","en","google.com","Port Vila,Vanuatu"],
+    ["Vatican City","va","it","google.com","Vatican City,Vatican City"],
+    ["Venezuela","ve","es","google.com","Caracas,Capital District,Venezuela"],
+    ["Vietnam","vn","vi","google.com","Hanoi,Hanoi,Vietnam"],
+    ["Yemen","ye","ar","google.com","Sanaa,Amanat Al Asimah,Yemen"],
+    ["Zambia","zm","en","google.com","Lusaka,Lusaka Province,Zambia"],
+    ["Zimbabwe","zw","en","google.com","Harare,Harare Province,Zimbabwe"]
   ];
 
   var XLINK_NS = "http://www.w3.org/1999/xlink";
@@ -7815,6 +7883,8 @@
   }
 
   var qInput = document.getElementById('q');
+  var cityInput = document.getElementById('city');
+  var cityClearBtn = document.getElementById('cityClear');
   var goBtn = document.getElementById('go');
   var resultBox = document.getElementById('result');
   var resultLink = document.getElementById('resultLink');
@@ -7878,7 +7948,7 @@
       li.appendChild(nameSpan);
 
       li.addEventListener('click', function(){
-        selectCountry(i);
+        selectCountryAndCapital(i);
         closeListboxAndFocusTrigger();
       });
 
@@ -7889,9 +7959,44 @@
     listbox.hidden = shown === 0;
   }
 
+  function getCanonicalCountry(c) {
+    return c[5] || c[0];
+  }
+
+  function formatDisplayLocation(canonicalLoc) {
+    return canonicalLoc.split(',').map(function(p){ return p.trim(); }).filter(Boolean).join(', ');
+  }
+
+  function normalizeCanonicalLocation(raw) {
+    return raw.split(',').map(function(p){ return p.trim(); }).filter(Boolean).join(',');
+  }
+
+  function resolveUuleLocation(c) {
+    var rawCity = cityInput ? normalizeCanonicalLocation(cityInput.value) : '';
+    if (!rawCity) {
+      return getCanonicalCountry(c);
+    }
+    if (rawCity.indexOf(',') !== -1) {
+      return rawCity;
+    }
+    return rawCity + ',' + getCanonicalCountry(c);
+  }
+
+  function syncCityClearBtn() {
+    if (!cityClearBtn || !cityInput) { return; }
+    cityClearBtn.hidden = cityInput.value.trim().length === 0;
+  }
+
+  function applyDefaultCapital(c) {
+    if (!cityInput) { return; }
+    cityInput.value = formatDisplayLocation(c[4]);
+    syncCityClearBtn();
+  }
+
   function renderGeo() {
     var c = countries[currentIndex];
-    if (geoValue) { geoValue.textContent = "gl=" + c[1] + " · hl=" + c[2] + " · " + c[3]; }
+    var uuleLoc = resolveUuleLocation(c);
+    if (geoValue) { geoValue.textContent = "gl=" + c[1] + " · hl=" + c[2] + " · uule=" + uuleLoc; }
   }
 
   function stampEffect() {
@@ -7916,6 +8021,11 @@
 
     renderGeo();
     stampEffect();
+  }
+
+  function selectCountryAndCapital(i) {
+    applyDefaultCapital(countries[i]);
+    selectCountry(i);
   }
 
   function openListbox() {
@@ -7980,11 +8090,31 @@
     var pos = getActiveIdx();
     var opts = listbox.children;
     if (pos < 0 || !opts[pos]) { return; }
-    selectCountry(parseInt(opts[pos].getAttribute('data-index'), 10));
+    selectCountryAndCapital(parseInt(opts[pos].getAttribute('data-index'), 10));
   }
 
   buildOptions('');
+  applyDefaultCapital(countries[currentIndex]);
   renderGeo();
+
+  if (cityInput) {
+    cityInput.addEventListener('input', function(){
+      syncCityClearBtn();
+      renderGeo();
+    });
+    cityInput.addEventListener('keydown', function(e){
+      if (e.key === 'Enter') runSearch();
+    });
+  }
+
+  if (cityClearBtn && cityInput) {
+    cityClearBtn.addEventListener('click', function(){
+      cityInput.value = '';
+      syncCityClearBtn();
+      renderGeo();
+      cityInput.focus();
+    });
+  }
 
   trigger.addEventListener('click', function(){
     if (panel.hidden) { openListbox(); } else { closeListbox(); }
@@ -8043,24 +8173,55 @@
   trigger.addEventListener('keydown', function(e){ handleComboKeydown(e, true); });
   searchInput.addEventListener('keydown', function(e){ handleComboKeydown(e, false); });
 
-  // Builds Google's undocumented "uule" parameter, which SEO tools use to
-  // simulate a location far more precisely than gl/hl alone. Format is a
-  // fixed prefix + base64 of (length-byte + canonical location name).
+  // Builds Google's "uule" parameter using full protobuf encoding:
+  // field 1 (role=2) [0x08, 0x02], field 2 (producer=32) [0x10, 0x20],
+  // field 4 (canonical location name, length-delimited UTF-8) [0x22, varint_len, ...utf8Bytes].
+  function encodeUtf8(str) {
+    if (typeof TextEncoder !== 'undefined') {
+      return Array.prototype.slice.call(new TextEncoder().encode(str));
+    }
+    var utf8 = unescape(encodeURIComponent(str));
+    var bytes = [];
+    for (var i = 0; i < utf8.length; i++) {
+      bytes.push(utf8.charCodeAt(i));
+    }
+    return bytes;
+  }
+
+  function encodeVarint(n) {
+    var out = [];
+    while (n >= 0x80) {
+      out.push((n & 0x7f) | 0x80);
+      n >>>= 7;
+    }
+    out.push(n & 0x7f);
+    return out;
+  }
+
   function toUule(locationName) {
     try {
-      var raw = String.fromCharCode(locationName.length) + locationName;
-      return "w+CAIQICI" + btoa(raw);
+      if (!locationName) { return ""; }
+      var nameBytes = encodeUtf8(locationName);
+      var payload = [0x08, 0x02, 0x10, 0x20, 0x22]
+        .concat(encodeVarint(nameBytes.length))
+        .concat(nameBytes);
+      var bin = '';
+      for (var i = 0; i < payload.length; i++) {
+        bin += String.fromCharCode(payload[i]);
+      }
+      return "w+" + btoa(bin);
     } catch (e) {
       return "";
     }
   }
 
   function buildUrl(q, c) {
-    var uule = toUule(c[0]);
+    var uuleLoc = resolveUuleLocation(c);
+    var uule = toUule(uuleLoc);
     // Cache-busting timestamp so repeated searches don't just serve back
     // a previously cached/personalized result set for the same query.
     var cacheBust = Date.now();
-    var url = "https://" + c[3] + "/search?q=" + encodeURIComponent(q) + "&gl=" + c[1] + "&hl=" + c[2] + "&pws=0&num=20";
+    var url = "https://" + c[3] + "/search?q=" + encodeURIComponent(q) + "&gl=" + c[1] + "&hl=" + c[2] + "&pws=0";
     if (uule) { url += "&uule=" + encodeURIComponent(uule); }
     url += "&_ts=" + cacheBust;
     return url;
@@ -8133,8 +8294,9 @@
     }
 
     if (resultBox && resultTitleText && resultSub && resultLink) {
+      var locDisplay = formatDisplayLocation(resolveUuleLocation(c));
       setFlag(resultFlagUse, c[1]);
-      resultTitleText.textContent = "\u201C" + q + "\u201D \u2014 " + c[0];
+      resultTitleText.textContent = "\u201C" + q + "\u201D \u2014 " + locDisplay;
       resultSub.textContent = win ? "Results opened in a new tab" : "Popup might be blocked — open manually below";
       resultLink.href = url;
       resultBox.hidden = false;
@@ -8156,3 +8318,5 @@
 
   gtag('config', 'G-80YDDML1CR');
 </script>
+</body>
+</html>
