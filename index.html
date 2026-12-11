@@ -153,13 +153,20 @@ body {
   box-sizing: border-box;
 }
 
-.gserp-input-wrap input.gserp-input-has-clear {
-  padding-right: 34px;
+.gserp-input-wrap input.gserp-input-has-actions {
+  padding-right: 64px;
 }
 
-.gserp-clear-btn {
+.gserp-input-actions {
   position: absolute;
   right: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.gserp-clear-btn,
+.gserp-city-toggle {
   width: 24px;
   height: 24px;
   display: inline-flex;
@@ -172,15 +179,59 @@ body {
   cursor: pointer;
   padding: 0;
   font-size: 14px;
+  transition: background-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
 }
 
-.gserp-clear-btn:hover {
+.gserp-clear-btn:hover,
+.gserp-city-toggle:hover {
   background: rgba(20, 23, 43, 0.06);
   color: var(--gserp-text);
 }
 
+.gserp-city-toggle[aria-expanded="true"] i {
+  transform: rotate(180deg);
+}
+
 .gserp-clear-btn[hidden] {
   display: none;
+}
+
+.gserp-city-wrap {
+  position: relative;
+}
+
+.gserp-city-option-main {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gserp-city-option-sub {
+  font-size: 11.5px;
+  color: var(--gserp-text-muted);
+  flex-shrink: 0;
+  max-width: 48%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gserp-city-badge {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(42, 92, 184, 0.1);
+  color: var(--gserp-accent);
+  flex-shrink: 0;
+}
+
+.gserp-city-ico {
+  font-size: 15px;
+  color: var(--gserp-text-muted);
+  flex-shrink: 0;
 }
 
 .gserp-field-hint {
@@ -7603,15 +7654,26 @@ body {
   </div>
 
   <div class="gserp-field">
-    <label for="city">City / Location <span class="gserp-label-opt">(optional — defaults to capital)</span></label>
-    <div class="gserp-input-wrap">
-      <i class="ti ti-map-pin gserp-input-icon" aria-hidden="true"></i>
-      <input type="text" id="city" class="gserp-input-has-clear" placeholder="Leave blank for country-wide results" autocomplete="off" />
-      <button type="button" id="cityClear" class="gserp-clear-btn" aria-label="Clear city for country-wide search" title="Clear city (country-wide)">
-        <i class="ti ti-x" aria-hidden="true"></i>
-      </button>
+    <label for="city" id="cityLabel">City / Location <span class="gserp-label-opt">(popular cities or custom)</span></label>
+    <div class="gserp-city-wrap">
+      <div class="gserp-input-wrap">
+        <i class="ti ti-map-pin gserp-input-icon" aria-hidden="true"></i>
+        <input type="text" id="city" class="gserp-input-has-actions" placeholder="Select popular city or leave blank for country-wide" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="cityListbox" />
+        <div class="gserp-input-actions">
+          <button type="button" id="cityClear" class="gserp-clear-btn" aria-label="Clear city for country-wide search" title="Clear city (country-wide)">
+            <i class="ti ti-x" aria-hidden="true"></i>
+          </button>
+          <button type="button" id="cityToggle" class="gserp-city-toggle" aria-label="Show popular cities" aria-expanded="false" title="Browse popular cities">
+            <i class="ti ti-chevron-down" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+      <div class="gserp-listbox-panel" id="cityPanel" hidden>
+        <ul class="gserp-listbox" id="cityListbox" role="listbox" aria-labelledby="cityLabel" tabindex="-1"></ul>
+        <p class="gserp-listbox-empty" id="cityEmpty" hidden>No preset city matches — your custom text will be used directly.</p>
+      </div>
     </div>
-    <p class="gserp-field-hint">Use City, State, Country for custom cities, or clear for country-wide SERP.</p>
+    <p class="gserp-field-hint">Pick a popular city from the list, enter <code>City, State, Country</code>, or clear for country-wide.</p>
     <div class="gserp-geo-tag">
       <span class="gserp-geo-label">GEO</span>
       <span class="gserp-geo-value" id="geoValue">gl=in · hl=en · uule=New Delhi,Delhi,India</span>
@@ -7873,6 +7935,209 @@ body {
     ["Zimbabwe","zw","en","google.com","Harare,Harare Province,Zimbabwe"]
   ];
 
+  // Popular cities per country (keyed by gl). Format: "City,Region" or "City".
+  // First city in each list is the capital; resolved with "," + getCanonicalCountry(c).
+  var popularCities = {
+    af: ["Kabul,Kabul","Herat,Herat","Mazar-i-Sharif,Balkh","Kandahar,Kandahar","Jalalabad,Nangarhar"],
+    al: ["Tirana,Tirana","Durres,Durres","Vlore,Vlore","Shkoder,Shkoder","Elbasan,Elbasan"],
+    dz: ["Algiers,Algiers Province","Oran,Oran Province","Constantine,Constantine Province","Annaba,Annaba Province","Blida,Blida Province"],
+    ad: ["Andorra la Vella","Escaldes-Engordany","Encamp"],
+    ao: ["Luanda,Luanda","Lubango,Huila","Huambo,Huambo","Benguela,Benguela","Lobito,Benguela"],
+    ag: ["Saint John's","All Saints","Liberta"],
+    ar: ["Buenos Aires,Buenos Aires","Cordoba,Cordoba","Rosario,Santa Fe","Mendoza,Mendoza","La Plata,Buenos Aires Province","Mar del Plata,Buenos Aires Province","San Miguel de Tucuman,Tucuman"],
+    am: ["Yerevan,Yerevan","Gyumri,Shirak","Vanadzor,Lori"],
+    au: ["Canberra,Australian Capital Territory","Sydney,New South Wales","Melbourne,Victoria","Brisbane,Queensland","Perth,Western Australia","Adelaide,South Australia","Gold Coast,Queensland","Hobart,Tasmania"],
+    at: ["Vienna,Vienna","Graz,Styria","Linz,Upper Austria","Salzburg,Salzburg","Innsbruck,Tyrol","Klagenfurt,Carinthia"],
+    az: ["Baku","Ganja","Sumqayit","Lankaran"],
+    bs: ["Nassau","Freeport"],
+    bh: ["Manama,Capital Governorate","Riffa,Southern Governorate","Muharraq,Muharraq Governorate"],
+    bd: ["Dhaka,Dhaka Division","Chattogram,Chattogram Division","Sylhet,Sylhet Division","Rajshahi,Rajshahi Division","Khulna,Khulna Division","Cumilla,Chattogram Division"],
+    bb: ["Bridgetown","Speightstown","Oistins"],
+    by: ["Minsk,Minsk","Gomel,Gomel Region","Mogilev,Mogilev Region","Vitebsk,Vitebsk Region","Grodno,Grodno Region","Brest,Brest Region"],
+    be: ["Brussels,Brussels","Antwerp,Flanders","Ghent,Flanders","Charleroi,Wallonia","Liege,Wallonia","Bruges,Flanders","Leuven,Flanders"],
+    bz: ["Belmopan","Belize City","San Ignacio"],
+    bj: ["Porto-Novo","Cotonou","Parakou"],
+    bt: ["Thimphu,Thimphu","Phuentsholing,Chukha","Paro,Paro"],
+    bo: ["La Paz,La Paz Department","Santa Cruz de la Sierra,Santa Cruz Department","Cochabamba,Cochabamba Department","Sucre,Chuquisaca Department"],
+    ba: ["Sarajevo,Federation of Bosnia and Herzegovina","Banja Luka,Republika Srpska","Tuzla,Federation of Bosnia and Herzegovina","Mostar,Federation of Bosnia and Herzegovina"],
+    bw: ["Gaborone","Francistown","Maun"],
+    br: ["Brasilia,Federal District","Sao Paulo,State of Sao Paulo","Rio de Janeiro,State of Rio de Janeiro","Belo Horizonte,State of Minas Gerais","Curitiba,State of Parana","Porto Alegre,State of Rio Grande do Sul","Salvador,State of Bahia","Fortaleza,State of Ceara","Recife,State of Pernambuco"],
+    bn: ["Bandar Seri Begawan","Kuala Belait","Seria"],
+    bg: ["Sofia,Sofia City Province","Plovdiv,Plovdiv Province","Varna,Varna Province","Burgas,Burgas Province","Ruse,Ruse Province"],
+    bf: ["Ouagadougou,Centre","Bobo-Dioulasso,Hauts-Bassins"],
+    bi: ["Gitega","Bujumbura","Ngozi"],
+    cv: ["Praia","Mindelo"],
+    kh: ["Phnom Penh,Phnom Penh","Siem Reap,Siem Reap","Battambang,Battambang","Sihanoukville,Preah Sihanouk"],
+    cm: ["Yaounde,Centre","Douala,Littoral","Bamenda,Northwest","Garoua,North"],
+    ca: ["Ottawa,Ontario","Toronto,Ontario","Vancouver,British Columbia","Montreal,Quebec","Calgary,Alberta","Edmonton,Alberta","Winnipeg,Manitoba","Quebec City,Quebec","Halifax,Nova Scotia"],
+    cf: ["Bangui","Bimbo"],
+    td: ["N'Djamena","Moundou","Sarh"],
+    cl: ["Santiago,Santiago Metropolitan Region","Valparaiso,Valparaiso","Concepcion,Bio Bio","Vina del Mar,Valparaiso","Antofagasta,Antofagasta"],
+    cn: ["Beijing,Beijing","Shanghai,Shanghai","Guangzhou,Guangdong","Shenzhen,Guangdong","Chengdu,Sichuan","Hangzhou,Zhejiang","Wuhan,Hubei","Nanjing,Jiangsu","Xi'an,Shaanxi"],
+    co: ["Bogota,Bogota","Medellin,Antioquia","Cali,Valle del Cauca","Barranquilla,Atlantico","Cartagena,Bolivar","Bucaramanga,Santander"],
+    km: ["Moroni","Mutsamudu"],
+    cr: ["San Jose,San Jose","Alajuela,Alajuela","Cartago,Cartago","Heredia,Heredia","Liberia,Guanacaste"],
+    hr: ["Zagreb,City of Zagreb","Split,Split-Dalmatia County","Rijeka,Primorje-Gorski Kotar County","Osijek,Osijek-Baranja County","Zadar,Zadar County"],
+    cu: ["Havana,Havana","Santiago de Cuba,Santiago de Cuba","Camaguey,Camaguey"],
+    cy: ["Nicosia,Nicosia","Limassol,Limassol","Larnaca,Larnaca","Paphos,Paphos"],
+    cz: ["Prague,Prague","Brno,South Moravian Region","Ostrava,Moravian-Silesian Region","Pilsen,Plzen Region","Liberec,Liberec Region"],
+    cd: ["Kinshasa,Kinshasa","Lubumbashi,Haut-Katanga","Mbuji-Mayi,Kasai-Oriental","Goma,North Kivu"],
+    dk: ["Copenhagen,Capital Region of Denmark","Aarhus,Central Denmark Region","Odense,Region of Southern Denmark","Aalborg,North Denmark Region"],
+    dj: ["Djibouti"],
+    dm: ["Roseau","Portsmouth"],
+    do: ["Santo Domingo,Distrito Nacional","Santiago de los Caballeros,Santiago","Punta Cana,La Altagracia","La Romana,La Romana"],
+    ec: ["Quito,Pichincha","Guayaquil,Guayas","Cuenca,Azuay","Manta,Manabi"],
+    eg: ["Cairo,Cairo Governorate","Alexandria,Alexandria Governorate","Giza,Giza Governorate","Shubra El Kheima,Al-Qalyubia Governorate","Mansoura,Dakahlia Governorate"],
+    sv: ["San Salvador,San Salvador Department","Santa Ana,Santa Ana Department","San Miguel,San Miguel Department"],
+    gq: ["Malabo","Bata"],
+    er: ["Asmara","Keren"],
+    ee: ["Tallinn,Harju County","Tartu,Tartu County","Narva,Ida-Viru County","Parnu,Parnu County"],
+    sz: ["Mbabane","Manzini"],
+    et: ["Addis Ababa,Addis Ababa","Adama,Oromia","Hawassa,Sidama","Bahir Dar,Amhara"],
+    fj: ["Suva","Nadi","Lautoka"],
+    fi: ["Helsinki,Uusimaa","Espoo,Uusimaa","Tampere,Pirkanmaa","Vantaa,Uusimaa","Oulu,North Ostrobothnia","Turku,Southwest Finland"],
+    fr: ["Paris,Ile-de-France","Marseille,Provence-Alpes-Cote d'Azur","Lyon,Auvergne-Rhone-Alpes","Toulouse,Occitanie","Nice,Provence-Alpes-Cote d'Azur","Nantes,Pays de la Loire","Strasbourg,Grand Est","Bordeaux,Nouvelle-Aquitaine","Lille,Hauts-de-France"],
+    ga: ["Libreville","Port-Gentil","Franceville"],
+    gm: ["Banjul","Serekunda","Brikama"],
+    ge: ["Tbilisi,Tbilisi","Batumi,Adjara","Kutaisi,Imereti","Rustavi,Kvemo Kartli"],
+    de: ["Berlin,Berlin","Munich,Bavaria","Hamburg,Hamburg","Frankfurt,Hesse","Cologne,North Rhine-Westphalia","Stuttgart,Baden-Wurttemberg","Dusseldorf,North Rhine-Westphalia","Leipzig,Saxony"],
+    gh: ["Accra,Greater Accra Region","Kumasi,Ashanti Region","Tamale,Northern Region","Takoradi,Western Region"],
+    gr: ["Athens,Attica","Thessaloniki,Central Macedonia","Patras,Western Greece","Heraklion,Crete","Larissa,Thessaly"],
+    gd: ["Saint George's","Gouyave"],
+    gt: ["Guatemala City,Guatemala Department","Quetzaltenango,Quetzaltenango Department","Antigua Guatemala,Sacatepequez Department"],
+    gn: ["Conakry,Conakry","Kankan,Kankan","Nzerekore,Nzerekore"],
+    gw: ["Bissau","Bafata"],
+    gy: ["Georgetown","Linden","New Amsterdam"],
+    ht: ["Port-au-Prince,Ouest","Cap-Haitien,Nord"],
+    hn: ["Tegucigalpa,Francisco Morazan","San Pedro Sula,Cortes","La Ceiba,Atlantida"],
+    hk: ["Hong Kong"],
+    hu: ["Budapest,Budapest","Debrecen,Hajdu-Bihar","Szeged,Csongrad-Csanad","Miskolc,Borsod-Abauj-Zemplen","Pecs,Baranya"],
+    is: ["Reykjavik,Capital Region","Kopavogur,Capital Region","Akureyri,Northeastern Region"],
+    in: ["New Delhi,Delhi","Mumbai,Maharashtra","Bengaluru,Karnataka","Hyderabad,Telangana","Chennai,Tamil Nadu","Kolkata,West Bengal","Pune,Maharashtra","Ahmedabad,Gujarat","Surat,Gujarat","Jaipur,Rajasthan","Lucknow,Uttar Pradesh","Chandigarh,Chandigarh","Kochi,Kerala","Indore,Madhya Pradesh","Nagpur,Maharashtra","Vadodara,Gujarat"],
+    id: ["Jakarta,Jakarta","Surabaya,East Java","Bandung,West Java","Medan,North Sumatra","Semarang,Central Java","Makassar,South Sulawesi","Denpasar,Bali","Yogyakarta,Special Region of Yogyakarta"],
+    ir: ["Tehran,Tehran Province","Mashhad,Razavi Khorasan Province","Isfahan,Isfahan Province","Shiraz,Fars Province","Tabriz,East Azerbaijan Province"],
+    iq: ["Baghdad,Baghdad Governorate","Basra,Basra Governorate","Erbil,Erbil Governorate","Mosul,Nineveh Governorate","Najaf,Najaf Governorate"],
+    ie: ["Dublin,County Dublin","Cork,County Cork","Galway,County Galway","Limerick,County Limerick","Waterford,County Waterford"],
+    il: ["Jerusalem,Jerusalem District","Tel Aviv,Tel Aviv District","Haifa,Haifa District","Rishon LeZion,Center District","Be'er Sheva,South District"],
+    it: ["Rome,Lazio","Milan,Lombardy","Naples,Campania","Turin,Piedmont","Palermo,Sicily","Florence,Tuscany","Bologna,Emilia-Romagna","Venice,Veneto"],
+    ci: ["Yamoussoukro","Abidjan","Bouake"],
+    jm: ["Kingston,Surrey","Montego Bay,Cornwall","Spanish Town,Middlesex"],
+    jp: ["Tokyo,Tokyo","Osaka,Osaka","Yokohama,Kanagawa","Nagoya,Aichi","Sapporo,Hokkaido","Fukuoka,Fukuoka","Kyoto,Kyoto","Kobe,Hyogo"],
+    jo: ["Amman,Amman Governorate","Zarqa,Zarqa Governorate","Irbid,Irbid Governorate","Aqaba,Aqaba Governorate"],
+    kz: ["Astana,Astana","Almaty,Almaty","Shymkent,Shymkent","Karaganda,Karaganda Region"],
+    ke: ["Nairobi,Nairobi County","Mombasa,Mombasa County","Kisumu,Kisumu County","Nakuru,Nakuru County","Eldoret,Uasin Gishu County"],
+    ki: ["Tarawa"],
+    kw: ["Kuwait City,Al Asimah","Hawalli,Hawalli","Salmiya,Hawalli"],
+    kg: ["Bishkek,Bishkek","Osh,Osh","Jalal-Abad,Jalal-Abad Region"],
+    la: ["Vientiane,Vientiane Prefecture","Luang Prabang,Luang Prabang Province","Pakse,Champasak Province"],
+    lv: ["Riga,Riga","Daugavpils,Daugavpils","Liepaja,Liepaja"],
+    lb: ["Beirut,Beirut Governorate","Tripoli,North Governorate","Sidon,South Governorate","Jounieh,Mount Lebanon Governorate"],
+    ls: ["Maseru","Teyateyaneng"],
+    lr: ["Monrovia,Montserrado","Gbarnga,Bong"],
+    ly: ["Tripoli,Tripoli District","Benghazi,Benghazi","Misrata,Misrata District"],
+    li: ["Vaduz","Schaan"],
+    lt: ["Vilnius,Vilnius County","Kaunas,Kaunas County","Klaipeda,Klaipeda County","Siauliai,Siauliai County"],
+    lu: ["Luxembourg","Esch-sur-Alzette"],
+    mo: ["Macau"],
+    mg: ["Antananarivo,Analamanga","Toamasina,Atsinanana","Antsirabe,Vakinankaratra"],
+    mw: ["Lilongwe,Central Region","Blantyre,Southern Region","Mzuzu,Northern Region"],
+    my: ["Kuala Lumpur,Federal Territory of Kuala Lumpur","George Town,Penang","Johor Bahru,Johor","Ipoh,Perak","Shah Alam,Selangor","Petaling Jaya,Selangor","Kota Kinabalu,Sabah","Kuching,Sarawak"],
+    mv: ["Male","Addu City"],
+    ml: ["Bamako,Bamako","Sikasso,Sikasso Region","Segou,Segou Region"],
+    mt: ["Valletta","Sliema","Birkirkara","St. Julian's"],
+    mh: ["Majuro","Ebeye"],
+    mr: ["Nouakchott","Nouadhibou"],
+    mu: ["Port Louis","Beau Bassin-Rose Hill","Curepipe","Quatre Bornes"],
+    mx: ["Mexico City,Mexico City","Guadalajara,Jalisco","Monterrey,Nuevo Leon","Puebla,Puebla","Tijuana,Baja California","Cancun,Quintana Roo","Leon,Guanajuato","Merida,Yucatan"],
+    fm: ["Palikir","Weno"],
+    md: ["Chisinau,Chisinau","Balti,Balti","Tiraspol,Transnistria"],
+    mc: ["Monaco"],
+    mn: ["Ulaanbaatar,Ulaanbaatar","Erdenet,Orkhon","Darkhan,Darkhan-Uul"],
+    me: ["Podgorica,Podgorica","Niksic,Niksic","Budva,Budva","Kotor,Kotor"],
+    ma: ["Rabat,Rabat-Sale-Kenitra","Casablanca,Casablanca-Settat","Marrakesh,Marrakesh-Safi","Fes,Fes-Meknes","Tangier,Tanger-Tetouan-Al Hoceima","Agadir,Souss-Massa"],
+    mz: ["Maputo,Maputo","Matola,Maputo Province","Beira,Sofala Province","Nampula,Nampula Province"],
+    mm: ["Naypyidaw,Naypyidaw Union Territory","Yangon,Yangon Region","Mandalay,Mandalay Region"],
+    na: ["Windhoek,Khomas","Walvis Bay,Erongo","Swakopmund,Erongo"],
+    nr: ["Yaren"],
+    np: ["Kathmandu,Bagmati Province","Pokhara,Gandaki Province","Lalitpur,Bagmati Province","Biratnagar,Koshi Province","Bharatpur,Bagmati Province"],
+    nl: ["Amsterdam,North Holland","Rotterdam,South Holland","The Hague,South Holland","Utrecht,Utrecht","Eindhoven,North Brabant","Groningen,Groningen"],
+    nz: ["Wellington,Wellington","Auckland,Auckland","Christchurch,Canterbury","Hamilton,Waikato","Tauranga,Bay of Plenty","Dunedin,Otago"],
+    ni: ["Managua,Managua","Leon,Leon","Granada,Granada"],
+    ne: ["Niamey,Niamey","Zinder,Zinder","Maradi,Maradi"],
+    ng: ["Abuja,Federal Capital Territory","Lagos,Lagos","Kano,Kano","Ibadan,Oyo","Port Harcourt,Rivers","Benin City,Edo"],
+    kp: ["Pyongyang","Hamhung","Chongjin"],
+    mk: ["Skopje,Greater Skopje","Bitola,Pelagonia","Ohrid,Southwestern"],
+    no: ["Oslo,Oslo","Bergen,Vestland","Trondheim,Trondelag","Stavanger,Rogaland","Tromso,Troms"],
+    om: ["Muscat,Muscat Governorate","Salalah,Dhofar Governorate","Sohar,Al Batinah North Governorate"],
+    pk: ["Islamabad,Islamabad Capital Territory","Karachi,Sindh","Lahore,Punjab","Faisalabad,Punjab","Rawalpindi,Punjab","Multan,Punjab","Peshawar,Khyber Pakhtunkhwa","Quetta,Balochistan"],
+    pw: ["Ngerulmud","Koror"],
+    ps: ["Ramallah","Gaza","Nablus","Hebron","Bethlehem"],
+    pa: ["Panama City,Panama Province","Colon,Colon Province","David,Chiriqui Province"],
+    pg: ["Port Moresby,National Capital District","Lae,Morobe Province"],
+    py: ["Asuncion,Asuncion","Ciudad del Este,Alto Parana","Encarnacion,Itapua"],
+    pe: ["Lima,Lima Province","Arequipa,Arequipa","Trujillo,La Libertad","Cusco,Cusco","Piura,Piura"],
+    ph: ["Manila,Metro Manila","Quezon City,Metro Manila","Makati,Metro Manila","Cebu City,Central Visayas","Davao City,Davao Region","Taguig,Metro Manila","Pasig,Metro Manila"],
+    pl: ["Warsaw,Masovian Voivodeship","Krakow,Lesser Poland Voivodeship","Wroclaw,Lower Silesian Voivodeship","Gdansk,Pomeranian Voivodeship","Poznan,Greater Poland Voivodeship","Lodz,Lodz Voivodeship"],
+    pt: ["Lisbon,Lisbon","Porto,Porto","Braga,Braga","Coimbra,Coimbra","Faro,Faro"],
+    qa: ["Doha,Doha","Al Wakrah,Al Wakrah","Al Khor,Al Khor"],
+    cg: ["Brazzaville,Brazzaville","Pointe-Noire,Pointe-Noire"],
+    ro: ["Bucharest,Bucharest","Cluj-Napoca,Cluj County","Timisoara,Timis County","Iasi,Iasi County","Constanta,Constanta County","Brasov,Brasov County"],
+    ru: ["Moscow,Moscow","Saint Petersburg,Saint Petersburg","Novosibirsk,Novosibirsk Oblast","Yekaterinburg,Sverdlovsk Oblast","Kazan,Republic of Tatarstan","Nizhny Novgorod,Nizhny Novgorod Oblast"],
+    rw: ["Kigali,Kigali City","Huye,Southern Province","Rubavu,Western Province"],
+    kn: ["Basseterre","Charlestown"],
+    lc: ["Castries","Vieux Fort","Soufriere"],
+    vc: ["Kingstown","Georgetown"],
+    ws: ["Apia"],
+    sm: ["San Marino"],
+    st: ["Sao Tome"],
+    sa: ["Riyadh,Riyadh Province","Jeddah,Makkah Province","Dammam,Eastern Province","Mecca,Makkah Province","Medina,Al Madinah Province","Khobar,Eastern Province"],
+    sn: ["Dakar,Dakar","Thies,Thies","Saint-Louis,Saint-Louis"],
+    rs: ["Belgrade,Central Serbia","Novi Sad,Vojvodina","Nis,Central Serbia","Kragujevac,Central Serbia"],
+    sc: ["Victoria"],
+    sl: ["Freetown,Western Area","Bo,Southern Province","Kenema,Eastern Province"],
+    sg: ["Singapore"],
+    sk: ["Bratislava,Bratislava Region","Kosice,Kosice Region","Presov,Presov Region","Zilina,Zilina Region"],
+    si: ["Ljubljana,Ljubljana","Maribor,Maribor","Celje,Celje","Koper,Koper"],
+    sb: ["Honiara"],
+    so: ["Mogadishu,Banaadir","Hargeisa,Woqooyi Galbeed","Bosaso,Bari"],
+    za: ["Pretoria,Gauteng","Johannesburg,Gauteng","Cape Town,Western Cape","Durban,KwaZulu-Natal","Gqeberha,Eastern Cape","Bloemfontein,Free State"],
+    kr: ["Seoul,Seoul","Busan,Busan","Incheon,Incheon","Daegu,Daegu","Daejeon,Daejeon","Gwangju,Gwangju","Suwon,Gyeonggi-do"],
+    ss: ["Juba,Central Equatoria","Wau,Western Bahr el Ghazal"],
+    es: ["Madrid,Community of Madrid","Barcelona,Catalonia","Valencia,Valencian Community","Seville,Andalusia","Zaragoza,Aragon","Malaga,Andalusia","Bilbao,Basque Country"],
+    lk: ["Colombo,Western Province","Kandy,Central Province","Galle,Southern Province","Jaffna,Northern Province","Negombo,Western Province"],
+    sd: ["Khartoum,Khartoum","Omdurman,Khartoum","Port Sudan,Red Sea"],
+    sr: ["Paramaribo,Paramaribo","Lelydorp,Wanica"],
+    se: ["Stockholm,Stockholm County","Gothenburg,Vastra Gotaland County","Malmo,Skane County","Uppsala,Uppsala County","Linkoping,Ostergotland County"],
+    ch: ["Bern,Canton of Bern","Zurich,Zurich","Geneva,Geneva","Basel,Basel-Stadt","Lausanne,Vaud","Lucerne,Lucerne"],
+    sy: ["Damascus,Damascus Governorate","Aleppo,Aleppo Governorate","Homs,Homs Governorate","Latakia,Latakia Governorate"],
+    tw: ["Taipei,Taipei City","New Taipei,New Taipei City","Taichung,Taichung City","Kaohsiung,Kaohsiung City","Tainan,Tainan City","Taoyuan,Taoyuan City"],
+    tj: ["Dushanbe,Dushanbe","Khujand,Sughd Province"],
+    tz: ["Dodoma,Dodoma Region","Dar es Salaam,Dar es Salaam","Arusha,Arusha Region","Mwanza,Mwanza Region"],
+    th: ["Bangkok,Bangkok","Chiang Mai,Chiang Mai","Phuket,Phuket","Pattaya,Chon Buri","Khon Kaen,Khon Kaen","Hat Yai,Songkhla"],
+    tl: ["Dili","Baucau"],
+    tg: ["Lome,Maritime","Sokode,Centrale"],
+    to: ["Nuku'alofa"],
+    tt: ["Port of Spain","San Fernando","Chaguanas"],
+    tn: ["Tunis,Tunis","Sfax,Sfax","Sousse,Sousse"],
+    tr: ["Ankara,Ankara","Istanbul,Istanbul","Izmir,Izmir","Bursa,Bursa","Antalya,Antalya","Adana,Adana"],
+    tm: ["Ashgabat,Ashgabat","Turkmenabat,Lebap"],
+    tv: ["Funafuti"],
+    ae: ["Abu Dhabi,Abu Dhabi","Dubai,Dubai","Sharjah,Sharjah","Ajman,Ajman","Al Ain,Abu Dhabi","Ras Al Khaimah,Ras Al Khaimah"],
+    ug: ["Kampala,Central Region","Entebbe,Central Region","Jinja,Eastern Region","Mbarara,Western Region"],
+    ua: ["Kyiv,Kyiv","Lviv,Lviv Oblast","Odesa,Odesa Oblast","Kharkiv,Kharkiv Oblast","Dnipro,Dnipropetrovsk Oblast"],
+    gb: ["London,England","Manchester,England","Birmingham,England","Edinburgh,Scotland","Glasgow,Scotland","Liverpool,England","Bristol,England","Leeds,England","Sheffield,England","Cardiff,Wales","Belfast,Northern Ireland"],
+    us: ["Washington,District of Columbia","New York,New York","Los Angeles,California","Chicago,Illinois","Houston,Texas","San Francisco,California","Miami,Florida","Seattle,Washington","Boston,Massachusetts","Austin,Texas","Dallas,Texas","Atlanta,Georgia","Denver,Colorado","Phoenix,Arizona","San Diego,California"],
+    uy: ["Montevideo,Montevideo Department","Punta del Este,Maldonado Department","Salto,Salto Department"],
+    uz: ["Tashkent,Tashkent","Samarkand,Samarqand Region","Bukhara,Bukhara Region"],
+    vu: ["Port Vila","Luganville"],
+    va: ["Vatican City"],
+    ve: ["Caracas,Capital District","Maracaibo,Zulia","Valencia,Carabobo","Barquisimeto,Lara"],
+    vn: ["Hanoi,Hanoi","Ho Chi Minh City,Ho Chi Minh City","Da Nang,Da Nang","Hai Phong,Hai Phong","Can Tho,Can Tho","Nha Trang,Khanh Hoa"],
+    ye: ["Sanaa,Amanat Al Asimah","Aden,Adan Governorate","Taiz,Ta'izz Governorate"],
+    zm: ["Lusaka,Lusaka Province","Kitwe,Copperbelt Province","Ndola,Copperbelt Province"],
+    zw: ["Harare,Harare Province","Bulawayo,Bulawayo Province"]
+  };
+
   var XLINK_NS = "http://www.w3.org/1999/xlink";
   var SVG_NS = "http://www.w3.org/2000/svg";
 
@@ -7885,6 +8150,11 @@ body {
   var qInput = document.getElementById('q');
   var cityInput = document.getElementById('city');
   var cityClearBtn = document.getElementById('cityClear');
+  var cityToggleBtn = document.getElementById('cityToggle');
+  var cityPanel = document.getElementById('cityPanel');
+  var cityListbox = document.getElementById('cityListbox');
+  var cityEmptyMsg = document.getElementById('cityEmpty');
+  var cityWrap = cityPanel ? cityPanel.parentElement : null;
   var goBtn = document.getElementById('go');
   var resultBox = document.getElementById('result');
   var resultLink = document.getElementById('resultLink');
@@ -7991,6 +8261,150 @@ body {
     if (!cityInput) { return; }
     cityInput.value = formatDisplayLocation(c[4]);
     syncCityClearBtn();
+    buildCityOptions('');
+  }
+
+  function resolvePopularEntryCanonical(c, entry) {
+    return entry + ',' + getCanonicalCountry(c);
+  }
+
+  function buildCityOptions(filterText) {
+    if (!cityListbox) { return; }
+    var c = countries[currentIndex];
+    var list = popularCities[c[1]] || [];
+    var term = (filterText || '').trim().toLowerCase();
+    var currentNorm = cityInput ? normalizeCanonicalLocation(cityInput.value) : '';
+    cityListbox.innerHTML = '';
+
+    var shown = 0;
+
+    if (!term) {
+      shown++;
+      var allLi = document.createElement('li');
+      allLi.setAttribute('role', 'option');
+      allLi.setAttribute('data-city', '');
+      allLi.id = 'city-option-all';
+      allLi.className = 'gserp-option';
+      allLi.setAttribute('aria-selected', currentNorm === '' ? 'true' : 'false');
+
+      var worldIco = document.createElement('i');
+      worldIco.className = 'ti ti-world gserp-city-ico';
+      worldIco.setAttribute('aria-hidden', 'true');
+
+      var allMain = document.createElement('span');
+      allMain.className = 'gserp-city-option-main';
+      allMain.textContent = 'All of ' + c[0];
+
+      var allSub = document.createElement('span');
+      allSub.className = 'gserp-city-option-sub';
+      allSub.textContent = 'Country-wide';
+
+      allLi.appendChild(worldIco);
+      allLi.appendChild(allMain);
+      allLi.appendChild(allSub);
+      allLi.addEventListener('click', function(){
+        selectCityEntry('');
+      });
+      cityListbox.appendChild(allLi);
+    }
+
+    list.forEach(function(entry, idx){
+      var fullCanon = resolvePopularEntryCanonical(c, entry);
+      var fullDisplay = formatDisplayLocation(fullCanon);
+      var parts = entry.split(',');
+      var cityName = parts[0];
+      var regionName = parts.slice(1).join(', ');
+
+      if (term && fullDisplay.toLowerCase().indexOf(term) === -1 && entry.toLowerCase().indexOf(term) === -1) {
+        return;
+      }
+      shown++;
+
+      var li = document.createElement('li');
+      li.setAttribute('role', 'option');
+      li.setAttribute('data-city', fullDisplay);
+      li.id = 'city-option-' + idx;
+      li.className = 'gserp-option';
+      li.setAttribute('aria-selected', currentNorm === fullCanon ? 'true' : 'false');
+
+      var pinIco = document.createElement('i');
+      pinIco.className = 'ti ti-map-pin gserp-city-ico';
+      pinIco.setAttribute('aria-hidden', 'true');
+
+      var mainSpan = document.createElement('span');
+      mainSpan.className = 'gserp-city-option-main';
+      mainSpan.textContent = cityName;
+
+      li.appendChild(pinIco);
+      li.appendChild(mainSpan);
+
+      if (idx === 0) {
+        var capBadge = document.createElement('span');
+        capBadge.className = 'gserp-city-badge';
+        capBadge.textContent = 'Capital';
+        li.appendChild(capBadge);
+      }
+
+      if (regionName && regionName !== cityName) {
+        var subSpan = document.createElement('span');
+        subSpan.className = 'gserp-city-option-sub';
+        subSpan.textContent = regionName;
+        li.appendChild(subSpan);
+      }
+
+      li.addEventListener('click', function(){
+        selectCityEntry(fullDisplay);
+      });
+      cityListbox.appendChild(li);
+    });
+
+    if (cityEmptyMsg) { cityEmptyMsg.hidden = shown !== 0; }
+    cityListbox.hidden = shown === 0;
+  }
+
+  function openCityPanel(filterText) {
+    if (!cityPanel || !cityInput || !cityToggleBtn) { return; }
+    buildCityOptions(filterText);
+    cityPanel.hidden = false;
+    cityInput.setAttribute('aria-expanded', 'true');
+    cityToggleBtn.setAttribute('aria-expanded', 'true');
+  }
+
+  function closeCityPanel() {
+    if (!cityPanel || !cityInput || !cityToggleBtn) { return; }
+    cityPanel.hidden = true;
+    cityInput.setAttribute('aria-expanded', 'false');
+    cityToggleBtn.setAttribute('aria-expanded', 'false');
+    cityInput.removeAttribute('aria-activedescendant');
+  }
+
+  function getCityActiveIdx() {
+    if (!cityListbox) { return -1; }
+    var opts = cityListbox.children;
+    for (var i = 0; i < opts.length; i++) {
+      if (opts[i].classList.contains('gserp-option-active')) { return i; }
+    }
+    return -1;
+  }
+
+  function moveCityActive(idx) {
+    if (!cityListbox || !cityInput) { return; }
+    var opts = cityListbox.children;
+    if (!opts.length) { return; }
+    idx = Math.max(0, Math.min(idx, opts.length - 1));
+    Array.prototype.forEach.call(opts, function(o){ o.classList.remove('gserp-option-active'); });
+    opts[idx].classList.add('gserp-option-active');
+    if (typeof opts[idx].scrollIntoView === 'function') { opts[idx].scrollIntoView({ block: 'nearest' }); }
+    cityInput.setAttribute('aria-activedescendant', opts[idx].id);
+  }
+
+  function selectCityEntry(displayVal) {
+    if (!cityInput) { return; }
+    cityInput.value = displayVal;
+    syncCityClearBtn();
+    renderGeo();
+    buildCityOptions('');
+    closeCityPanel();
   }
 
   function renderGeo() {
@@ -8024,8 +8438,10 @@ body {
   }
 
   function selectCountryAndCapital(i) {
+    currentIndex = i;
     applyDefaultCapital(countries[i]);
     selectCountry(i);
+    closeCityPanel();
   }
 
   function openListbox() {
@@ -8098,12 +8514,55 @@ body {
   renderGeo();
 
   if (cityInput) {
+    cityInput.addEventListener('click', function(){
+      if (cityPanel && cityPanel.hidden) { openCityPanel(''); }
+    });
     cityInput.addEventListener('input', function(){
       syncCityClearBtn();
       renderGeo();
+      openCityPanel(cityInput.value);
     });
     cityInput.addEventListener('keydown', function(e){
-      if (e.key === 'Enter') runSearch();
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        if (cityPanel && cityPanel.hidden) {
+          openCityPanel('');
+          moveCityActive(0);
+        } else {
+          var nextIdx = getCityActiveIdx() + 1;
+          moveCityActive(nextIdx);
+        }
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (cityPanel && !cityPanel.hidden) {
+          var curIdx = getCityActiveIdx();
+          moveCityActive(curIdx <= 0 ? 0 : curIdx - 1);
+        }
+      } else if (e.key === 'Enter') {
+        if (cityPanel && !cityPanel.hidden) {
+          var activeIdx = getCityActiveIdx();
+          if (activeIdx >= 0 && cityListbox && cityListbox.children[activeIdx]) {
+            e.preventDefault();
+            selectCityEntry(cityListbox.children[activeIdx].getAttribute('data-city') || '');
+            return;
+          }
+          closeCityPanel();
+        }
+        runSearch();
+      } else if (e.key === 'Escape') {
+        closeCityPanel();
+      }
+    });
+  }
+
+  if (cityToggleBtn && cityInput) {
+    cityToggleBtn.addEventListener('click', function(){
+      if (cityPanel && cityPanel.hidden) {
+        openCityPanel('');
+        cityInput.focus();
+      } else {
+        closeCityPanel();
+      }
     });
   }
 
@@ -8112,11 +8571,13 @@ body {
       cityInput.value = '';
       syncCityClearBtn();
       renderGeo();
+      openCityPanel('');
       cityInput.focus();
     });
   }
 
   trigger.addEventListener('click', function(){
+    closeCityPanel();
     if (panel.hidden) { openListbox(); } else { closeListbox(); }
   });
 
@@ -8135,6 +8596,9 @@ body {
   document.addEventListener('click', function(e){
     if (e.target !== trigger && !trigger.contains(e.target) && !panel.contains(e.target)) {
       closeListbox();
+    }
+    if (cityWrap && !cityWrap.contains(e.target)) {
+      closeCityPanel();
     }
   });
 
