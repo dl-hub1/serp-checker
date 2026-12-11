@@ -29,6 +29,7 @@ body {
   font-family: 'Inter', system-ui, sans-serif;
   color: var(--gserp-text);
   padding: 24px 12px;
+  box-sizing: border-box;
 }
 
 .gserp-tool .sr-only {
@@ -40,6 +41,7 @@ body {
   width: 100%;
   max-width: 440px;
   margin: 0 auto;
+  box-sizing: border-box;
   background: var(--gserp-bg);
   border: 1px solid var(--gserp-border);
   border-radius: var(--gserp-radius);
@@ -239,6 +241,14 @@ body {
   font-size: 11px;
   line-height: 1.4;
   color: var(--gserp-text-muted);
+}
+
+.gserp-field-hint code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 10.5px;
+  background: rgba(20, 23, 43, 0.05);
+  padding: 1px 4px;
+  border-radius: 4px;
 }
 
 .gserp-input-wrap input::placeholder {
@@ -7921,7 +7931,7 @@ body {
     ["Tuvalu","tv","en","google.com","Funafuti,Tuvalu"],
     ["UAE","ae","ar","google.com","Abu Dhabi,Abu Dhabi,United Arab Emirates","United Arab Emirates"],
     ["Uganda","ug","en","google.com","Kampala,Central Region,Uganda"],
-    ["Ukraine","ua","uk","google.com","Kyiv,Kyiv,Ukraine"],
+    ["Ukraine","ua","uk","google.com","Kyiv,Kyiv City,Ukraine"],
     ["United Kingdom","gb","en","google.com","London,England,United Kingdom"],
     ["United States","us","en","google.com","Washington,District of Columbia,United States"],
     ["Uruguay","uy","es","google.com","Montevideo,Montevideo Department,Uruguay"],
@@ -8124,7 +8134,7 @@ body {
     tv: ["Funafuti"],
     ae: ["Abu Dhabi,Abu Dhabi","Dubai,Dubai","Sharjah,Sharjah","Ajman,Ajman","Al Ain,Abu Dhabi","Ras Al Khaimah,Ras Al Khaimah"],
     ug: ["Kampala,Central Region","Entebbe,Central Region","Jinja,Eastern Region","Mbarara,Western Region"],
-    ua: ["Kyiv,Kyiv","Lviv,Lviv Oblast","Odesa,Odesa Oblast","Kharkiv,Kharkiv Oblast","Dnipro,Dnipropetrovsk Oblast"],
+    ua: ["Kyiv,Kyiv City","Lviv,Lviv Oblast","Odesa,Odesa Oblast","Kharkiv,Kharkiv Oblast","Dnipro,Dnipropetrovsk Oblast"],
     gb: ["London,England","Manchester,England","Birmingham,England","Edinburgh,Scotland","Glasgow,Scotland","Liverpool,England","Bristol,England","Leeds,England","Sheffield,England","Cardiff,Wales","Belfast,Northern Ireland"],
     us: ["Washington,District of Columbia","New York,New York","Los Angeles,California","Chicago,Illinois","Houston,Texas","San Francisco,California","Miami,Florida","Seattle,Washington","Boston,Massachusetts","Austin,Texas","Dallas,Texas","Atlanta,Georgia","Denver,Colorado","Phoenix,Arizona","San Diego,California"],
     uy: ["Montevideo,Montevideo Department","Punta del Este,Maldonado Department","Salto,Salto Department"],
@@ -8132,7 +8142,7 @@ body {
     vu: ["Port Vila","Luganville"],
     va: ["Vatican City"],
     ve: ["Caracas,Capital District","Maracaibo,Zulia","Valencia,Carabobo","Barquisimeto,Lara"],
-    vn: ["Hanoi,Hanoi","Ho Chi Minh City,Ho Chi Minh City","Da Nang,Da Nang","Hai Phong,Hai Phong","Can Tho,Can Tho","Nha Trang,Khanh Hoa"],
+    vn: ["Hanoi,Hanoi","Ho Chi Minh City,Ho Chi Minh","Da Nang,Da Nang","Hai Phong,Hai Phong","Can Tho,Can Tho","Nha Trang,Khanh Hoa"],
     ye: ["Sanaa,Amanat Al Asimah","Aden,Adan Governorate","Taiz,Ta'izz Governorate"],
     zm: ["Lusaka,Lusaka Province","Kitwe,Copperbelt Province","Ndola,Copperbelt Province"],
     zw: ["Harare,Harare Province","Bulawayo,Bulawayo Province"]
@@ -8249,6 +8259,14 @@ body {
     if (rawCity.indexOf(',') !== -1) {
       return rawCity;
     }
+    var list = popularCities[c[1]] || [];
+    var needle = rawCity.toLowerCase();
+    for (var i = 0; i < list.length; i++) {
+      var cityOnly = list[i].split(',')[0].trim().toLowerCase();
+      if (cityOnly === needle) {
+        return resolvePopularEntryCanonical(c, list[i]);
+      }
+    }
     return rawCity + ',' + getCanonicalCountry(c);
   }
 
@@ -8364,6 +8382,7 @@ body {
 
   function openCityPanel(filterText) {
     if (!cityPanel || !cityInput || !cityToggleBtn) { return; }
+    closeListbox();
     buildCityOptions(filterText);
     cityPanel.hidden = false;
     cityInput.setAttribute('aria-expanded', 'true');
@@ -8445,6 +8464,7 @@ body {
   }
 
   function openListbox() {
+    closeCityPanel();
     searchInput.value = '';
     buildOptions('');
     panel.hidden = false;
@@ -8549,7 +8569,7 @@ body {
           closeCityPanel();
         }
         runSearch();
-      } else if (e.key === 'Escape') {
+      } else if (e.key === 'Escape' || e.key === 'Tab') {
         closeCityPanel();
       }
     });
@@ -8624,6 +8644,9 @@ body {
         break;
       case 'Escape':
         closeListboxAndFocusTrigger();
+        break;
+      case 'Tab':
+        closeListbox();
         break;
       case 'Home':
         if (!panel.hidden) { e.preventDefault(); moveActive(0); }
