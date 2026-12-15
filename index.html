@@ -603,6 +603,62 @@ body {
     transition: none !important;
   }
 }
+
+/* Live SERP Sensor Widget */
+.gserp-sensor-widget {
+  margin-top: 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--gserp-border);
+  border-radius: 12px;
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.gserp-sensor-left {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.gserp-sensor-label {
+  font-family: 'Space Grotesk', 'Inter', sans-serif;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--gserp-gold);
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.gserp-sensor-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #8c93a6;
+  display: inline-block;
+}
+
+.gserp-sensor-meta {
+  font-size: 11.5px;
+  color: var(--gserp-text-sec);
+}
+
+.gserp-sensor-badge {
+  font-family: 'Space Grotesk', 'Inter', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 6px 10px;
+  border-radius: 8px;
+  color: #fff;
+  background: #8c93a6;
+  white-space: nowrap;
+}
+
 </style>
 </head>
 <body>
@@ -7703,6 +7759,18 @@ body {
 
   <p class="gserp-note">Note: these gl/hl parameters give approximate local results (not as exact as a VPN).</p>
 
+  <div class="gserp-sensor-widget" id="gserp-sensor-widget">
+    <div class="gserp-sensor-left">
+      <div class="gserp-sensor-label">
+        <span class="gserp-sensor-dot" id="sensor-dot"></span>
+        Live SERP Volatility
+      </div>
+      <div class="gserp-sensor-meta" id="sensor-meta">Loading live sensor data...</div>
+    </div>
+    <div class="gserp-sensor-badge" id="sensor-badge">-- / 10</div>
+  </div>
+
+
   <div id="result" class="gserp-result" hidden>
     <div class="gserp-result-top">
       <i class="ti ti-circle-check gserp-result-check" aria-hidden="true"></i>
@@ -8794,6 +8862,41 @@ body {
   qInput.addEventListener('keydown', function(e){
     if (e.key === 'Enter') runSearch();
   });
+})();
+
+(async function loadLiveSerpSensor() {
+  const SENSOR_API = "https://script.google.com/macros/s/AKfycby8h6V2p1l2RAseGB3t2K0f3qgKLj_sJxp2HqKisk8B91gzThEWgXeuZCLWhqUIwsl8IA/exec";
+  const badgeEl = document.getElementById("sensor-badge");
+  const metaEl = document.getElementById("sensor-meta");
+  const dotEl = document.getElementById("sensor-dot");
+  if (!badgeEl || !metaEl || !dotEl) return;
+
+  try {
+    const res = await fetch(SENSOR_API);
+    const data = await res.json();
+
+    if (data.avgScore === null || data.avgScore === undefined) {
+      badgeEl.textContent = "Baseline";
+      badgeEl.style.background = "#2a5cb8";
+      dotEl.style.background = "#2a5cb8";
+      metaEl.textContent = "Collecting 2-day data for volatility score";
+      return;
+    }
+
+    const score = Number(data.avgScore);
+    let level = "Low", color = "#12b76a";
+    if (score > 8) { level = "Very High"; color = "#e5484d"; }
+    else if (score > 5) { level = "High"; color = "#f79009"; }
+    else if (score > 2) { level = "Normal"; color = "#2a5cb8"; }
+
+    badgeEl.textContent = `${score} / 10`;
+    badgeEl.style.background = color;
+    dotEl.style.background = color;
+    metaEl.textContent = `${level} Fluctuation • Based on ${data.totalChecks} checks`;
+  } catch (err) {
+    metaEl.textContent = "Unable to load live volatility";
+    console.error("SERP Sensor fetch error:", err);
+  }
 })();
 </script>
     <!-- Google tag (gtag.js) -->
