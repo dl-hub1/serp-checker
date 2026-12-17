@@ -659,6 +659,48 @@ body {
   white-space: nowrap;
 }
 
+.gserp-kw-sensor {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 8px;
+  padding: 8px 10px;
+  border: 1px dashed var(--gserp-border);
+  border-radius: 8px;
+  background: rgba(20, 57, 111, 0.04);
+  animation: gserp-fade-in 0.18s ease;
+}
+
+.gserp-kw-sensor[hidden] {
+  display: none;
+}
+
+.gserp-kw-sensor-left {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.gserp-kw-sensor-text {
+  font-size: 11.5px;
+  color: var(--gserp-text-sec);
+  line-height: 1.35;
+}
+
+.gserp-kw-sensor-badge {
+  font-family: 'Space Grotesk', 'Inter', sans-serif;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 6px;
+  color: #fff;
+  background: #8c93a6;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
 </style>
 </head>
 <body>
@@ -7698,6 +7740,13 @@ body {
       <i class="ti ti-search gserp-input-icon" aria-hidden="true"></i>
       <input type="text" id="q" placeholder="e.g. best running shoes" autocomplete="off" />
     </div>
+    <div class="gserp-kw-sensor" id="kw-sensor" hidden>
+      <div class="gserp-kw-sensor-left">
+        <span class="gserp-sensor-dot" id="kw-sensor-dot"></span>
+        <span class="gserp-kw-sensor-text" id="kw-sensor-text"></span>
+      </div>
+      <span class="gserp-kw-sensor-badge" id="kw-sensor-badge"></span>
+    </div>
   </div>
 
   <div class="gserp-field">
@@ -8869,11 +8918,116 @@ body {
   const badgeEl = document.getElementById("sensor-badge");
   const metaEl = document.getElementById("sensor-meta");
   const dotEl = document.getElementById("sensor-dot");
+  const qEl = document.getElementById("q");
+  const geoEl = document.getElementById("geoValue");
+  const kwBox = document.getElementById("kw-sensor");
+  const kwDot = document.getElementById("kw-sensor-dot");
+  const kwText = document.getElementById("kw-sensor-text");
+  const kwBadge = document.getElementById("kw-sensor-badge");
+
+  let sensorData = null;
+  let sensorLoadFailed = false;
+
+  function getVolatilityMeta(score) {
+    if (score > 8) return { level: "Very High", color: "#e5484d" };
+    if (score > 5) return { level: "High", color: "#f79009" };
+    if (score > 2) return { level: "Normal", color: "#2a5cb8" };
+    return { level: "Low", color: "#12b76a" };
+  }
+
+  function getCurrentGl() {
+    const raw = geoEl ? geoEl.textContent : "";
+    const match = raw.match(/gl=([a-z0-9-]+)/i);
+    return match ? match[1].toLowerCase() : "default";
+  }
+
+  function updateKeywordSensor() {
+    if (!qEl || !kwBox || !kwDot || !kwText || !kwBadge) return;
+    const rawDisplay = qEl.value.trim();
+    const qNorm = rawDisplay.replace(/\s+/g, " ").toLowerCase();
+
+    if (!qNorm) {
+      kwBox.hidden = true;
+      return;
+    }
+
+    if (sensorLoadFailed) {
+      kwBox.hidden = false;
+      kwDot.style.background = "#8c93a6";
+      kwBadge.style.background = "#8c93a6";
+      kwBadge.textContent = "--";
+      kwText.textContent = "Volatility data unavailable";
+      return;
+    }
+
+    kwBox.hidden = false;
+
+    if (!sensorData) {
+      kwDot.style.background = "#8c93a6";
+      kwBadge.style.background = "#8c93a6";
+      kwBadge.textContent = "...";
+      kwText.textContent = "Checking keyword volatility...";
+      return;
+    }
+
+    const gl = getCurrentGl();
+    const kwEntry = sensorData.keywords && sensorData.keywords[qNorm];
+
+    if (kwEntry && kwEntry.byGl && kwEntry.byGl[gl]) {
+      const geo = kwEntry.byGl[gl];
+      const score = Number(geo.score);
+      const meta = getVolatilityMeta(score);
+      kwDot.style.background = meta.color;
+      kwBadge.style.background = meta.color;
+      kwBadge.textContent = `${score} / 10`;
+      kwText.textContent = `${gl.toUpperCase()} Volatility: ${meta.level} • ${geo.newUrls} new, ${geo.movedUrls} moved (${geo.date})`;
+      return;
+    }
+
+    if (kwEntry) {
+      const score = Number(kwEntry.avgScore);
+      const meta = getVolatilityMeta(score);
+      kwDot.style.background = meta.color;
+      kwBadge.style.background = meta.color;
+      kwBadge.textContent = `${score} / 10`;
+      kwText.textContent = `All geos avg (${kwEntry.checks} check${kwEntry.checks === 1 ? "" : "s"}): ${meta.level} • No ${gl.toUpperCase()} data yet`;
+      return;
+    }
+
+    const recentMatch = Array.isArray(sensorData.recent)
+      ? sensorData.recent.find(r => (r.keyword || "").replace(/\s+/g, " ").trim().toLowerCase() === qNorm)
+      : null;
+
+    if (recentMatch) {
+      const score = Number(recentMatch.score);
+      const meta = getVolatilityMeta(score);
+      kwDot.style.background = meta.color;
+      kwBadge.style.background = meta.color;
+      kwBadge.textContent = `${score} / 10`;
+      kwText.textContent = `${(recentMatch.gl || "").toUpperCase()} Volatility: ${meta.level} (${recentMatch.date})`;
+      return;
+    }
+
+    kwDot.style.background = "#8c93a6";
+    kwBadge.style.background = "#8c93a6";
+    kwBadge.textContent = "No data";
+    kwText.textContent = `No 2-day volatility data yet for "${rawDisplay}"`;
+  }
+
+  if (qEl) {
+    qEl.addEventListener("input", updateKeywordSensor);
+  }
+  if (geoEl && typeof MutationObserver !== "undefined") {
+    new MutationObserver(updateKeywordSensor).observe(geoEl, { childList: true, characterData: true, subtree: true });
+  }
+
   if (!badgeEl || !metaEl || !dotEl) return;
 
   try {
     const res = await fetch(SENSOR_API);
     const data = await res.json();
+    sensorData = data;
+    updateKeywordSensor();
 
     if (data.avgScore === null || data.avgScore === undefined) {
       badgeEl.textContent = "Baseline";
@@ -8884,16 +9038,15 @@ body {
     }
 
     const score = Number(data.avgScore);
-    let level = "Low", color = "#12b76a";
-    if (score > 8) { level = "Very High"; color = "#e5484d"; }
-    else if (score > 5) { level = "High"; color = "#f79009"; }
-    else if (score > 2) { level = "Normal"; color = "#2a5cb8"; }
+    const meta = getVolatilityMeta(score);
 
     badgeEl.textContent = `${score} / 10`;
-    badgeEl.style.background = color;
-    dotEl.style.background = color;
-    metaEl.textContent = `${level} Fluctuation • Based on ${data.totalChecks} checks`;
+    badgeEl.style.background = meta.color;
+    dotEl.style.background = meta.color;
+    metaEl.textContent = `${meta.level} Fluctuation • Based on ${data.totalChecks} checks`;
   } catch (err) {
+    sensorLoadFailed = true;
+    updateKeywordSensor();
     metaEl.textContent = "Unable to load live volatility";
     console.error("SERP Sensor fetch error:", err);
   }
